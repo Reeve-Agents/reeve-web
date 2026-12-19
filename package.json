@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
-    "start": "vite preview"
+    "start": "vite preview",
+    "check": "node scripts/check.mjs",
+    "hooks:install": "git config core.hooksPath .githooks && echo \"hooks on: .githooks\""
   },
   "dependencies": {
     "@reeve/core": "github:Reeve-Agents/reeve-core#main",
