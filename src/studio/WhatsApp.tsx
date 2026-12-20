@@ -18,7 +18,7 @@ const KIND: Record<PreparedMessage["kind"], string> = {
 
 /** A purchase order names a supplier and an item; the rest name a person and a room. */
 const who = (m: PreparedMessage) => (m.kind === "purchase_order" ? `${m.name} · ${m.room}` : `${m.room} · ${m.name}`);
-const when = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export function WhatsAppQueue<T extends RentOperation | GenericOperation>({ op, onChange }: { op: T; onChange: (next: T) => void }) {
   const [busy, setBusy] = useState<string | null>(null);

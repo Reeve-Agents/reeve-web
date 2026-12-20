@@ -9,5 +9,5 @@ export interface ScreenProps {
 }
 
 export function businessName(s: Studio) {
-  return s.record?.rulebook.business_name?.trim() || "Bisnismu";
+  return s.record?.rulebook.business_name?.trim() || "Your business";
 }

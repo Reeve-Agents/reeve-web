@@ -11,9 +11,9 @@ import { Group, Row } from "./ui";
 const nf = (n: number, max = 0) => n.toLocaleString("id-ID", { maximumFractionDigits: max });
 /** Sub-rupiah amounts keep their decimals instead of rounding to nothing. */
 export const rupiahCost = (n: number) => (n === 0 ? "Rp0" : n < 1 ? `Rp${nf(n, 2)}` : n < 100 ? `Rp${nf(n, 1)}` : `Rp${nf(n)}`);
-const dollars = (n: number) => `$${n.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: n < 0.01 ? 5 : 4 })}`;
+const dollars = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: n < 0.01 ? 5 : 4 })}`;
 const tokens = (t: UsageTotals) => `${nf(t.inputTokens + t.cacheWriteTokens + t.cacheReadTokens)} input tokens, ${nf(t.outputTokens)} output tokens`;
-const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 /** The cost of a set of calls, or why there is none to show. */
 function costWords(t: UsageTotals): string {

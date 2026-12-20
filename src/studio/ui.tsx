@@ -217,7 +217,7 @@ export function Sheet(props: {
               type="button"
               className="ios-sheet__close"
               onClick={props.onClose}
-              aria-label="Tutup"
+              aria-label="Close"
             >
               <X size={18} strokeWidth={2.6} />
             </button>
@@ -242,9 +242,9 @@ export function Bubble(props: {
 }
 
 const TOKEN: Record<PlainRule["kind"], [string, string]> = {
-  when: ["Kalau", "Lakukan"],
+  when: ["If", "Do"],
   never: ["", ""],
-  target: ["Target", "Lalu"],
+  target: ["Target", "Then"],
 };
 
 /** The signature object: a rule as a Shortcuts-style block, the same in chat, rules, test results and edits. */
@@ -284,7 +284,7 @@ export function RuleBlock({
       {rule.note && <p className="rule-block__note">{rule.note}</p>}
       {changed && (
         <span className="rule-block__badge">
-          {changed === "added" ? "Baru" : "Diubah"}
+          {changed === "added" ? "New" : "Changed"}
         </span>
       )}
     </>
@@ -295,7 +295,7 @@ export function RuleBlock({
       type="button"
       className={cls}
       onClick={onClick}
-      aria-label={`Ubah aturan: ${rule.when} ${rule.then}`}
+      aria-label={`Change rule: ${rule.when} ${rule.then}`}
     >
       {body}
     </button>
@@ -312,7 +312,7 @@ export function Progress({ done, total }: { done: number; total: number }) {
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={done}
-      aria-label={`${done} dari ${total} langkah selesai`}
+      aria-label={`${done} of ${total} steps done`}
     >
       <span style={{ width: `${(done / total) * 100}%` }} />
     </div>
@@ -331,7 +331,7 @@ export function Banner(props: {
     >
       <p>{props.children}</p>
       {props.onClose && (
-        <button type="button" onClick={props.onClose} aria-label="Tutup">
+        <button type="button" onClick={props.onClose} aria-label="Close">
           <X size={16} strokeWidth={2.6} />
         </button>
       )}

@@ -51,41 +51,41 @@ export const STEP: Record<
   { title: string; short: string; icon: LucideIcon; tone: Tone }
 > = {
   tell: {
-    title: "Ceritakan bisnismu",
-    short: "Ceritakan",
+    title: "Tell us about your business",
+    short: "Tell",
     icon: MessageCircle,
     tone: "blue",
   },
   rules: {
-    title: "Periksa aturannya",
-    short: "Aturan",
+    title: "Check the rules",
+    short: "Rules",
     icon: ListChecks,
     tone: "violet",
   },
   test: {
-    title: "Uji coba sebulan",
-    short: "Uji coba",
+    title: "Test for a month",
+    short: "Test",
     icon: FlaskConical,
     tone: "teal",
   },
   approve: {
-    title: "Setujui",
-    short: "Setujui",
+    title: "Approve",
+    short: "Approve",
     icon: ScanFace,
     tone: "green",
   },
-  run: { title: "Jalankan", short: "Jalankan", icon: Play, tone: "lime" },
-  proof: { title: "Bukti", short: "Bukti", icon: ShieldCheck, tone: "plain" },
+  run: { title: "Run", short: "Run", icon: Play, tone: "lime" },
+  proof: { title: "Proof", short: "Proof", icon: ShieldCheck, tone: "plain" },
 };
 
 const PACK: Record<PackId, { label: string; icon: LucideIcon; who: string }> = {
   "rent-collection": {
-    label: "Kos / kontrakan",
+    label: "Rooms / rentals",
     icon: BedDouble,
-    who: "penghuni",
+    who: "tenants",
   },
-  minimarket: { label: "Toko / minimarket", icon: Store, who: "barang" },
-  generic: { label: "Bisnis lain", icon: Sparkles, who: "pelanggan" },
+  minimarket: { label: "Shop / minimarket", icon: Store, who: "items" },
+  generic: { label: "Other business", icon: Sparkles, who: "customers" },
 };
 
 /** The owner studio: an iOS-style checklist of six steps, one task per screen. */
@@ -124,7 +124,7 @@ export function OwnerStudio() {
       <div className="ios">
         <div className="ios-shell">
           <p className="ios-empty" style={{ paddingTop: "40dvh" }}>
-            Membuka Reeve…
+            Opening Reeve…
           </p>
         </div>
       </div>
@@ -198,40 +198,40 @@ function subtitle(s: Studio, id: StepId): string {
     case "tell":
       return s.record
         ? PACK[packOf(s.record.rulebook)].label
-        : "Jelaskan seperti ke karyawan baru";
+        : "Explain it like to a new employee";
     case "rules":
       return st === "later"
-        ? "Muncul setelah kamu bercerita"
+        ? "Shows up after you tell Reeve"
         : st === "problem"
-          ? `${s.record!.issues.length} hal perlu jawabanmu`
-          : `${rules} aturan`;
+          ? `${s.record!.issues.length} questions need your answer`
+          : `${rules} rules`;
     case "test": {
-      if (st === "busy") return "Sedang diuji…";
+      if (st === "busy") return "Testing…";
       if (st === "done" && s.run?.results) {
         const { passed, total } = summaryOf(s.run.results);
-        return `Lulus ${passed} dari ${total} pemeriksaan`;
+        return `Passed ${passed} of ${total} checks`;
       }
-      if (st === "problem") return "Belum lulus, perlu diperbaiki";
+      if (st === "problem") return "Not passed yet, needs a fix";
       return st === "later"
-        ? "Setelah aturannya siap"
-        : "Coba dulu di bulan latihan";
+        ? "After the rules are ready"
+        : "Try it first in a practice month";
     }
     case "approve":
       return st === "done"
-        ? `Disetujui ${new Date(s.record!.approval?.at ?? s.record!.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}`
+        ? `Approved ${new Date(s.record!.approval?.at ?? s.record!.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`
         : st === "now"
-          ? "Dengan Face ID atau sidik jari"
-          : "Setelah uji coba lulus";
+          ? "With Face ID or fingerprint"
+          : "After the test passes";
     case "run":
       return !s.runnable
-        ? "Untuk toko: segera"
+        ? "For shops: coming soon"
         : st === "now"
-          ? "Siap dijalankan"
-          : "Setelah kamu setujui";
+          ? "Ready to run"
+          : "After you approve";
     case "proof":
       return s.ledger?.entries.length
-        ? `${s.ledger.entries.length} catatan, ${s.ledger.intact ? "semua utuh" : "ada yang berubah"}`
-        : "Muncul setelah uji coba";
+        ? `${s.ledger.entries.length} entries, ${s.ledger.intact ? "all intact" : "some changed"}`
+        : "Shows up after the test";
   }
 }
 
@@ -251,15 +251,15 @@ function Home({
     <Screen
       title={
         <>
-          {businessName(s)}, <em>berjalan sendiri.</em>
+          {businessName(s)}, <em>running on its own.</em>
         </>
       }
       dock={
         wide ? undefined : (
           <Button onClick={() => go(s.current)} icon={next.icon}>
             {s.state[s.current] === "problem"
-              ? `Perbaiki: ${next.short}`
-              : `Lanjut: ${next.title}`}
+              ? `Fix: ${next.short}`
+              : `Next: ${next.title}`}
           </Button>
         )
       }
@@ -267,9 +267,9 @@ function Home({
       <div>
         <div className="ios-status">
           <span>
-            <strong>{s.doneCount} dari 6</strong> langkah selesai
+            <strong>{s.doneCount} of 6</strong> steps done
           </span>
-          <span>{s.approved ? "Aktif" : "Belum aktif"}</span>
+          <span>{s.approved ? "Active" : "Not active yet"}</span>
         </div>
         <Progress done={s.doneCount} total={6} />
       </div>
@@ -291,11 +291,11 @@ function Home({
               current={wide ? selected === id : id === s.current}
               trailing={
                 st === "done" ? (
-                  <span className="ios-pill ios-pill--ok">Selesai</span>
+                  <span className="ios-pill ios-pill--ok">Done</span>
                 ) : st === "problem" ? (
-                  <span className="ios-pill ios-pill--bad">Perlu dicek</span>
+                  <span className="ios-pill ios-pill--bad">Needs a look</span>
                 ) : st === "busy" ? (
-                  <span className="ios-pill ios-pill--wait">Berjalan</span>
+                  <span className="ios-pill ios-pill--wait">Running</span>
                 ) : undefined
               }
               onClick={() => go(id)}
@@ -303,33 +303,33 @@ function Home({
           );
         })}
       </Group>
-      <Group footer="Semua uji coba berjalan di sandbox terpisah. Kunci aplikasi dan pembayaranmu tidak pernah sampai ke program.">
+      <Group footer="Every test runs in a separate sandbox. Your app and payment keys never reach the program.">
         <Row
           icon={Plug}
           tone="blue"
-          title="Aplikasi yang tersambung"
-          subtitle="Gmail, Google Sheets, Telegram dan lainnya"
+          title="Connected apps"
+          subtitle="Gmail, Google Sheets, Telegram and more"
           href="?view=apps"
         />
         <Row
           icon={Smartphone}
           tone="plain"
-          title="Aplikasi pemilik di HP"
-          subtitle="Lihat hari ini dan setujui dari mana saja"
+          title="Owner app on your phone"
+          subtitle="See today and approve from anywhere"
           href="?view=owner"
         />
         <Row
           icon={CodeXml}
           tone="plain"
-          title="Mode developer"
-          subtitle="Log, kode dan detail teknis lengkap"
+          title="Developer mode"
+          subtitle="Logs, code and full technical detail"
           href="?view=studio-pro"
         />
         <Row
           icon={CircleUserRound}
           tone="plain"
-          title="Akun"
-          subtitle="Passkey, email cadangan dan keluar"
+          title="Account"
+          subtitle="Passkey, backup email and sign out"
           href="?view=akun"
         />
       </Group>
@@ -337,7 +337,7 @@ function Home({
   );
 }
 
-// ── Ceritakan: a chat with Reeve ──
+// ── Tell: a chat with Reeve ──
 
 function TellScreen({ s, go, back }: ScreenProps) {
   const [change, setChange] = useState("");
@@ -389,7 +389,7 @@ function TellScreen({ s, go, back }: ScreenProps) {
       if (!text) return;
       setLastChange(text);
       setChange("");
-      void s.revise(`${s.record!.sop}\n\nPerubahan dari pemilik: ${text}`);
+      void s.revise(`${s.record!.sop}\n\nChange from the owner: ${text}`);
     } else void s.compile(s.sop);
   };
   const canSend =
@@ -397,7 +397,7 @@ function TellScreen({ s, go, back }: ScreenProps) {
 
   return (
     <Screen
-      title="Ceritakan"
+      title="Tell"
       back={back}
       bottom={
         <div className="ios-composer">
@@ -406,10 +406,10 @@ function TellScreen({ s, go, back }: ScreenProps) {
               ref={area}
               rows={1}
               aria-label={
-                revising ? "Tulis perubahan" : "Cerita cara kerja bisnismu"
+                revising ? "Write a change" : "How your business works"
               }
               placeholder={
-                revising ? "Tulis perubahan…" : "Ceritakan cara kerja bisnismu…"
+                revising ? "Write a change…" : "Tell Reeve how your business works…"
               }
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -419,8 +419,8 @@ function TellScreen({ s, go, back }: ScreenProps) {
               className="ios-tool"
               onClick={() => sopFile.current?.click()}
               disabled={reading}
-              aria-label="Unggah PDF atau Excel"
-              title="Unggah PDF atau Excel"
+              aria-label="Upload a PDF or Excel file"
+              title="Upload a PDF or Excel file"
             >
               <Paperclip size={20} strokeWidth={2.2} />
             </button>
@@ -429,9 +429,9 @@ function TellScreen({ s, go, back }: ScreenProps) {
                 type="button"
                 className={`ios-tool${voice.listening ? " is-on" : ""}`}
                 onClick={() => (voice.listening ? voice.stop() : voice.start(text))}
-                aria-label={voice.listening ? "Berhenti merekam" : "Bicara"}
+                aria-label={voice.listening ? "Stop recording" : "Speak"}
                 aria-pressed={voice.listening}
-                title={voice.listening ? "Berhenti merekam" : "Bicara"}
+                title={voice.listening ? "Stop recording" : "Speak"}
               >
                 {voice.listening ? <Square size={16} fill="currentColor" /> : <Mic size={20} strokeWidth={2.2} />}
               </button>
@@ -454,20 +454,20 @@ function TellScreen({ s, go, back }: ScreenProps) {
               className="ios-send"
               onClick={send}
               disabled={!canSend}
-              aria-label="Kirim ke Reeve"
+              aria-label="Send to Reeve"
             >
               <ArrowUp size={20} strokeWidth={2.8} />
             </button>
           </div>
           <p className="ios-composer__hint">
-            Dibaca oleh {model?.label ?? "model AI"} ·{" "}
+            Read by {model?.label ?? "an AI model"} ·{" "}
             <button
               type="button"
               className="ios-btn--plain"
               style={{ color: "var(--tint)", cursor: "pointer" }}
               onClick={() => setModels(true)}
             >
-              ganti
+              change
             </button>
           </p>
         </div>
@@ -475,9 +475,9 @@ function TellScreen({ s, go, back }: ScreenProps) {
     >
       <div className="ios-chat" aria-live="polite">
         <Bubble from="reeve">
-          Halo, aku Reeve. Bisnis apa yang mau kamu jalankan otomatis?
+          Hi, I'm Reeve. Which business do you want to run on autopilot?
         </Bubble>
-        <div className="ios-choices" role="group" aria-label="Jenis bisnis">
+        <div className="ios-choices" role="group" aria-label="Business type">
           {(s.packs.length
             ? s.packs.map((p) => p.id)
             : (Object.keys(PACK) as PackId[])
@@ -501,9 +501,9 @@ function TellScreen({ s, go, back }: ScreenProps) {
         {(s.pack === "generic" || s.pack === "rent-collection") && (
           <>
             <Bubble from="reeve">
-              Daftar {who}mu ada di mana? Pakai contoh dulu juga boleh.
+              Where do you keep your list of {who}? You can start with a sample.
             </Bubble>
-            <div className="ios-choices" role="group" aria-label="Sumber data">
+            <div className="ios-choices" role="group" aria-label="Data source">
               <button
                 type="button"
                 className="ios-choice"
@@ -512,7 +512,7 @@ function TellScreen({ s, go, back }: ScreenProps) {
                   s.setDatasetId(s.pack === "generic" ? "sample" : "")
                 }
               >
-                Pakai contoh
+                Use a sample
               </button>
               {s.datasets.map((d) => (
                 <button
@@ -539,7 +539,7 @@ function TellScreen({ s, go, back }: ScreenProps) {
                 disabled={s.busy === "upload"}
               >
                 <Upload size={18} aria-hidden />{" "}
-                {s.busy === "upload" ? "Mengunggah…" : "CSV / Excel"}
+                {s.busy === "upload" ? "Uploading…" : "CSV / Excel"}
               </button>
               <input
                 ref={file}
@@ -560,8 +560,8 @@ function TellScreen({ s, go, back }: ScreenProps) {
 
         <Bubble from="reeve">
           {revising
-            ? "Ini ceritamu yang sudah aku pahami. Mau ubah sesuatu? Tulis saja di bawah, misalnya “denda jadi 3%”."
-            : "Sekarang ceritakan cara kerjamu sehari-hari, seperti menjelaskan ke karyawan baru. Aku sudah isi contoh di bawah, ubah sesukamu."}
+            ? "Here is what I understood from your story. Want to change something? Just write it below, for example “late fee 3%”."
+            : "Now tell me how you work day to day, like you would explain it to a new employee. I filled in a sample below; change it as you like."}
         </Bubble>
 
         {s.record && revising && (
@@ -583,16 +583,16 @@ function TellScreen({ s, go, back }: ScreenProps) {
               }}
               aria-hidden
             />
-            Sedang membaca ceritamu…
+            Reading your story…
           </Bubble>
         )}
 
         {s.record && revising && !busy && (
           <Bubble from="reeve">
-            {s.record.parentId ? "Sudah aku perbarui. " : ""}Aku menemukan{" "}
-            {rules.length} aturan.
+            {s.record.parentId ? "Updated. " : ""}I found{" "}
+            {rules.length} rules.
             {s.record.issues.length
-              ? ` Ada ${s.record.issues.length} hal yang perlu kamu jawab.`
+              ? ` ${s.record.issues.length} questions need your answer.`
               : ""}
             <div className="rule-stack" style={{ marginTop: 10 }}>
               {rules.slice(0, 2).map((r) => (
@@ -600,7 +600,7 @@ function TellScreen({ s, go, back }: ScreenProps) {
               ))}
             </div>
             <Button kind="tinted" small onClick={() => go("rules")}>
-              Lihat semua aturan
+              See all rules
             </Button>
           </Bubble>
         )}
@@ -616,9 +616,9 @@ function TellScreen({ s, go, back }: ScreenProps) {
       <Sheet
         open={models}
         onClose={() => setModels(false)}
-        title="Siapa yang membaca ceritamu"
+        title="Who reads your story"
       >
-        <Group footer="Model mana pun yang kamu pilih, Auditor memeriksa hasilnya dengan cara yang sama.">
+        <Group footer="Whichever model you pick, the Auditor checks the result the same way.">
           {s.providers.map((p) => (
             <Row
               key={p.id}
@@ -626,7 +626,7 @@ function TellScreen({ s, go, back }: ScreenProps) {
               subtitle={
                 p.available
                   ? `${p.price}${p.note ? ` · ${p.note}` : ""}`
-                  : "Belum diatur di server"
+                  : "Not set up on the server"
               }
               disabled={!p.available}
               onClick={() => {
@@ -636,7 +636,7 @@ function TellScreen({ s, go, back }: ScreenProps) {
               chevron={false}
               trailing={
                 p.id === s.provider ? (
-                  <span className="ios-pill ios-pill--ok">Dipakai</span>
+                  <span className="ios-pill ios-pill--ok">In use</span>
                 ) : undefined
               }
             />
@@ -682,17 +682,17 @@ function SheetsImport({
     }
   };
   return (
-    <Sheet open={open} onClose={onClose} title="Ambil dari Google Sheets">
+    <Sheet open={open} onClose={onClose} title="Import from Google Sheets">
       <Group
         footer={
           <>
-            Lewat akun Google yang tersambung. Belum tersambung? Buka{" "}
-            <a href="?view=apps">Aplikasi yang tersambung</a>.
+            Through your connected Google account. Not connected yet? Open{" "}
+            <a href="?view=apps">Connected apps</a>.
           </>
         }
       >
         <li className="ios-field">
-          <label htmlFor="sheet-link">Link spreadsheet</label>
+          <label htmlFor="sheet-link">Spreadsheet link</label>
           <input
             id="sheet-link"
             inputMode="url"
@@ -703,7 +703,7 @@ function SheetsImport({
           />
         </li>
         <li className="ios-field ios-row">
-          <label htmlFor="sheet-range">Nama tab</label>
+          <label htmlFor="sheet-range">Tab name</label>
           <input
             id="sheet-range"
             value={range}
@@ -713,13 +713,13 @@ function SheetsImport({
       </Group>
       {error && <Banner tone="danger">{error}</Banner>}
       <Button onClick={pull} disabled={!id || !range.trim()} busy={busy}>
-        Ambil datanya
+        Import the data
       </Button>
     </Sheet>
   );
 }
 
-// ── Aturan: Shortcuts-style blocks ──
+// ── Rules: Shortcuts-style blocks ──
 
 function RulesScreen({ s, go, back }: ScreenProps) {
   const [editing, setEditing] = useState<PlainRule | null>(null);
@@ -732,14 +732,14 @@ function RulesScreen({ s, go, back }: ScreenProps) {
   if (!s.record) {
     return (
       <Screen
-        title="Aturan"
+        title="Rules"
         back={back}
         dock={
-          <Button onClick={() => go("tell")}>Ceritakan bisnismu dulu</Button>
+          <Button onClick={() => go("tell")}>Tell Reeve about your business first</Button>
         }
       >
         <p className="ios-lede">
-          Aturan muncul di sini setelah kamu bercerita ke Reeve.
+          Rules show up here after you tell Reeve about your business.
         </p>
       </Screen>
     );
@@ -751,8 +751,8 @@ function RulesScreen({ s, go, back }: ScreenProps) {
       .map((d) => [d.id, d.kind as "added" | "changed"]),
   );
   const groups: [PlainRule["kind"], string][] = [
-    ["when", "Yang Reeve kerjakan"],
-    ["never", "Batasan"],
+    ["when", "What Reeve does"],
+    ["never", "Limits"],
     ["target", "Target"],
   ];
   const checks = (s.record.toolChecks ?? []).filter(
@@ -760,13 +760,13 @@ function RulesScreen({ s, go, back }: ScreenProps) {
   );
   const save = () => {
     const what = editing
-      ? `aturan "${editing.when}: ${editing.then}"`
+      ? `the rule "${editing.when}: ${editing.then}"`
       : answer
-        ? `pertanyaan "${answer.message}"`
-        : "aturan";
+        ? `the question "${answer.message}"`
+        : "the rules";
     void s
       .revise(
-        `${s.record!.sop}\n\nPerubahan dari pemilik untuk ${what}: ${text.trim()}`,
+        `${s.record!.sop}\n\nChange from the owner for ${what}: ${text.trim()}`,
       )
       .then((ok) => {
         if (!ok) return;
@@ -783,7 +783,7 @@ function RulesScreen({ s, go, back }: ScreenProps) {
 
   return (
     <Screen
-      title="Aturan"
+      title="Rules"
       back={back}
       trailing={
         <button
@@ -791,7 +791,7 @@ function RulesScreen({ s, go, back }: ScreenProps) {
           className="ios-btn ios-btn--plain"
           onClick={() => setDetail(true)}
         >
-          Lihat detail
+          See details
         </button>
       }
       dock={
@@ -803,12 +803,12 @@ function RulesScreen({ s, go, back }: ScreenProps) {
           disabled={s.busy !== null || s.record.issues.length > 0}
           icon={FlaskConical}
         >
-          Uji coba aturan ini
+          Test these rules
         </Button>
       }
     >
       <p className="ios-lede">
-        Ini yang Reeve pahami dari ceritamu. Ketuk aturan untuk mengubahnya.
+        This is what Reeve understood from your story. Tap a rule to change it.
       </p>
 
       {s.error && (
@@ -819,8 +819,8 @@ function RulesScreen({ s, go, back }: ScreenProps) {
 
       {s.record.issues.length > 0 && (
         <Group
-          header="Perlu jawabanmu"
-          footer="Uji coba bisa dimulai setelah semua terjawab."
+          header="Needs your answer"
+          footer="The test can start once everything is answered."
         >
           {s.record.issues.map((i) => (
             <Row
@@ -856,8 +856,8 @@ function RulesScreen({ s, go, back }: ScreenProps) {
 
       {(s.record.rulebook.questions ?? []).length > 0 && (
         <Group
-          header="Pertanyaan dari Reeve"
-          footer="Tidak wajib. Jawabanmu membuat aturannya lebih tepat."
+          header="Questions from Reeve"
+          footer="Optional. Your answers make the rules more precise."
         >
           {s.record.rulebook.questions.map((q) => (
             <Row
@@ -873,11 +873,11 @@ function RulesScreen({ s, go, back }: ScreenProps) {
 
       {checks.length > 0 && (
         <Group
-          header="Aplikasi yang dipakai"
+          header="Apps in use"
           footer={
             <>
-              Yang belum tersambung hanya dicatat, belum dikirim. Sambungkan di{" "}
-              <a href="?view=apps">Aplikasi yang tersambung</a>.
+              Apps that are not connected only log actions, nothing is sent. Connect them in{" "}
+              <a href="?view=apps">Connected apps</a>.
             </>
           }
         >
@@ -887,14 +887,14 @@ function RulesScreen({ s, go, back }: ScreenProps) {
               title={toolWords(c.tool)}
               trailing={
                 c.status === "ok" ? (
-                  <span className="ios-pill ios-pill--ok">Tersambung</span>
+                  <span className="ios-pill ios-pill--ok">Connected</span>
                 ) : c.status === "log_only" ? (
-                  <span className="ios-pill">Dicatat saja</span>
+                  <span className="ios-pill">Log only</span>
                 ) : (
                   <span className="ios-pill ios-pill--bad">
                     {c.status === "not_connected"
-                      ? "Belum tersambung"
-                      : "Perlu dicek"}
+                      ? "Not connected"
+                      : "Needs a look"}
                   </span>
                 )
               }
@@ -908,20 +908,20 @@ function RulesScreen({ s, go, back }: ScreenProps) {
       <Sheet
         open={Boolean(editing || answer)}
         onClose={close}
-        title={answer ? "Jawab pertanyaan" : "Ubah aturan ini"}
+        title={answer ? "Answer the question" : "Change this rule"}
       >
         {editing && <RuleBlock rule={editing} />}
         {answer && <Banner tone="info">{answer.message}</Banner>}
-        <Group footer="Perubahan disimpan sebagai versi baru. Versi yang sudah disetujui tetap berlaku sampai kamu setujui yang baru.">
+        <Group footer="Changes are saved as a new version. The approved version stays in force until you approve the new one.">
           <li className="ios-field">
             <label htmlFor="rule-change">
-              {answer ? "Jawabanmu" : "Mau diubah jadi apa?"}
+              {answer ? "Your answer" : "What should it become?"}
             </label>
             <textarea
               id="rule-change"
               autoFocus
               placeholder={
-                answer ? "Tulis jawabanmu…" : "Contoh: kirim pengingat H+2 saja"
+                answer ? "Write your answer…" : "Example: send the reminder only 2 days after the due date"
               }
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -934,23 +934,23 @@ function RulesScreen({ s, go, back }: ScreenProps) {
           disabled={text.trim().length < 3}
           busy={s.busy === "revise"}
         >
-          Simpan perubahan
+          Save changes
         </Button>
       </Sheet>
 
       <Sheet
         open={detail}
         onClose={() => setDetail(false)}
-        title="Detail aturan"
+        title="Rule details"
       >
         <Group>
-          <Row title="Dibaca oleh" value={s.record.provider} />
+          <Row title="Read by" value={s.record.provider} />
           <Row
-            title="Versi"
+            title="Version"
             value={
               s.record.parentId
-                ? `revisi dari ${s.record.parentId.slice(0, 8)}`
-                : "pertama"
+                ? `revision of ${s.record.parentId.slice(0, 8)}`
+                : "first"
             }
           />
           <Row title="Status" value={s.record.status} />
