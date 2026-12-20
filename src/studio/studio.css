@@ -390,6 +390,7 @@ button.ios-row__hit:disabled {
   color: #fff !important;
 }
 .ios-btn--small {
+  white-space: nowrap;
   min-height: 36px;
   padding: 0 14px;
   font-size: 15px;
@@ -402,6 +403,28 @@ button.ios-row__hit:disabled {
 }
 .ios-btn-row > .ios-btn {
   flex: 1 1 140px;
+}
+/* A link that looks like a button (opens WhatsApp in a new tab). */
+a.ios-btn {
+  text-decoration: none;
+}
+/* A row that holds a title, a preview and buttons stacked, instead of one line. */
+.ios-row__hit--stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+/* The text of a message Reeve wrote, cut at three lines so a long one does not push the buttons away. */
+.ios-preview {
+  color: var(--label-2);
+  font-size: 15px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 .ios-spinner {
   width: 18px;

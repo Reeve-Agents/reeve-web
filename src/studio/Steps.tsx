@@ -14,6 +14,7 @@ import {
 import { useEffect, useState } from "react";
 import { api, type LedgerView } from "../api";
 import type { JobResults } from "@reeve/core";
+import { CostPanel } from "./Cost";
 import { dayDate, eventWords, longDate, monthWords, plainRule } from "./plain";
 import { businessName, type ScreenProps } from "./nav";
 import { Banner, Button, Group, Row, Screen, Sheet } from "./ui";
@@ -380,6 +381,7 @@ export function ApproveScreen({ s, go, back }: ScreenProps) {
             />
           )}
         </Group>
+        <CostPanel rulebookId={s.record.id} />
       </Screen>
     );
   }
@@ -443,6 +445,7 @@ export function ApproveScreen({ s, go, back }: ScreenProps) {
           value={hasKey ? "Terdaftar" : "Belum terdaftar"}
         />
       </Group>
+      <CostPanel rulebookId={s.record.id} />
 
       <Sheet
         open={sheet}

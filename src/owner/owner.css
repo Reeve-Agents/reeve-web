@@ -352,6 +352,24 @@ body:has(.owner) {
   color: var(--o-label);
   background: var(--o-neutral);
 }
+/* A link that looks like a button (opens WhatsApp in a new tab). */
+a.o-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+/* The text of a message Reeve wrote, cut at three lines. */
+.o-preview {
+  font-size: 14px;
+  color: var(--o-label-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 .o-actions {
   display: flex;
   flex-wrap: wrap;

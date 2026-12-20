@@ -5,6 +5,63 @@ import type { RailInfo } from "@reeve/rails";
 
 export type { GenericOperationRecord, OperationRecord, PackId, RailInfo, RuleCard, SimEvent, ToolCheck, Verdict };
 
+/**
+ * A message Reeve wrote and did not send: the owner opens `url` to send it from their own WhatsApp, then marks it sent.
+ * Reeve cannot see WhatsApp, so "sent_by_owner" is the owner's word.
+ */
+export interface PreparedMessage {
+  id: string;
+  at: string;
+  channel: "whatsapp_link";
+  kind: "bill" | "late_fee" | "reminder" | "notice" | "purchase_order";
+  tenant: string;
+  /** The tenant (a purchase order: the supplier) and their room (a purchase order: the item). */
+  name: string;
+  room: string;
+  /** Digits only, country code first. */
+  to: string;
+  text: string;
+  amount?: number;
+  url: string;
+  ref: string;
+  status: "prepared" | "sent_by_owner";
+  sentAt?: string;
+}
+
+/** The operations as the API returns them: the core record plus the prepared WhatsApp messages. */
+export type RentOperation = OperationRecord & { prepared?: PreparedMessage[] };
+export type GenericOperation = GenericOperationRecord & { prepared?: PreparedMessage[] };
+
+export type UsagePhase = "builder_compile" | "operator_draft" | "operator_classify";
+
+/** Measured totals: tokens from the providers' own usage numbers, cost from the price table. Nothing here is estimated. */
+export interface UsageTotals {
+  /** Calls to a real model. */
+  calls: number;
+  /** Calls answered by the offline sample: no model ran, no cost. */
+  sampleCalls: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheWriteTokens: number;
+  cacheReadTokens: number;
+  usd: number;
+  idr: number;
+  /** Calls whose model has no known price: their cost is unknown, not zero. */
+  unpricedCalls: number;
+}
+
+export interface UsageSummary {
+  rate: { usdIdr: number; asOf: string | null; source: string };
+  prices: { source: string; checked: string };
+  month: string;
+  total: UsageTotals;
+  thisMonth: UsageTotals;
+  byPhase: Record<UsagePhase, UsageTotals>;
+  thisMonthByPhase: Record<UsagePhase, UsageTotals>;
+  /** Actions plain code carried out, no model involved. */
+  deterministicSteps: number;
+}
+
 export interface DatasetSummary {
   id: string;
   name: string;
@@ -120,13 +177,24 @@ export const api = {
   revise: (id: string, body: { text?: string; rulebook?: Rulebook; provider?: string }) => call<RulebookRecord>("POST", `/rulebooks/${id}/revisions`, body),
   upgradeOperation: (id: string) => call<OperationRecord>("POST", `/operations/${id}/upgrade`),
   rails: () => call<RailInfo[]>("GET", "/rails"),
-  operations: () => call<(OperationRecord | GenericOperationRecord)[]>("GET", "/operations"),
-  operation: (id: string) => call<OperationRecord>("GET", `/operations/${id}`),
-  genericOperation: (id: string) => call<GenericOperationRecord>("GET", `/operations/${id}`),
-  startGeneric: (rulebookId: string) => call<GenericOperationRecord>("POST", `/rulebooks/${rulebookId}/operations`, {}),
-  advanceGeneric: (id: string, to: string) => call<GenericOperationRecord>("POST", `/operations/${id}/advance`, { to }),
-  startOperation: (rulebookId: string, rail: string) => call<OperationRecord>("POST", `/rulebooks/${rulebookId}/operations`, { rail }),
-  advance: (id: string, to: string) => call<OperationRecord>("POST", `/operations/${id}/advance`, { to }),
+  operations: () => call<(RentOperation | GenericOperation)[]>("GET", "/operations"),
+  operation: (id: string) => call<RentOperation>("GET", `/operations/${id}`),
+  genericOperation: (id: string) => call<GenericOperation>("GET", `/operations/${id}`),
+  /** What the model calls cost, narrowed to a rulebook and/or one operation. */
+  usage: (q: { rulebookId?: string; operationId?: string } = {}) => {
+    const params = new URLSearchParams();
+    if (q.rulebookId) params.set("rulebookId", q.rulebookId);
+    if (q.operationId) params.set("operationId", q.operationId);
+    const qs = params.toString();
+    return call<UsageSummary>("GET", `/usage${qs ? `?${qs}` : ""}`);
+  },
+  /** The owner sent a prepared WhatsApp message from their own phone. Safe to call twice. */
+  markMessageSent: (operationId: string, messageId: string) =>
+    call<{ message: PreparedMessage; operation: RentOperation | GenericOperation; changed: boolean }>("POST", `/operations/${operationId}/messages/${messageId}/sent`),
+  startGeneric: (rulebookId: string) => call<GenericOperation>("POST", `/rulebooks/${rulebookId}/operations`, {}),
+  advanceGeneric: (id: string, to: string) => call<GenericOperation>("POST", `/operations/${id}/advance`, { to }),
+  startOperation: (rulebookId: string, rail: string) => call<RentOperation>("POST", `/rulebooks/${rulebookId}/operations`, { rail }),
+  advance: (id: string, to: string) => call<RentOperation>("POST", `/operations/${id}/advance`, { to }),
   refreshOperation: (id: string) => call<{ paid: number; operation: OperationRecord }>("POST", `/operations/${id}/refresh`),
   simulatePayment: (id: string, invoiceId: string) => call<OperationRecord>("POST", `/operations/${id}/invoices/${invoiceId}/simulate-payment`),
   transfer: (id: string, tenant: string, amount: number) => call<OperationRecord>("POST", `/operations/${id}/transfers`, { tenant, amount }),

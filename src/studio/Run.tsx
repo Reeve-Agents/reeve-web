@@ -10,15 +10,17 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import {
   api,
-  type GenericOperationRecord,
-  type OperationRecord,
+  type GenericOperation,
   type RailInfo,
+  type RentOperation,
   type RulebookRecord,
 } from "../api";
+import { CostPanel } from "./Cost";
 import { dayDate, rupiah, toolWords } from "./plain";
 import type { ScreenProps } from "./nav";
 import { packOf } from "./useStudio";
 import { Banner, Button, Group, Row, Screen, Sheet } from "./ui";
+import { WhatsAppQueue } from "./WhatsApp";
 
 const DAY = 86_400_000;
 const addDays = (date: string, n: number) =>
@@ -44,6 +46,13 @@ const ACTION: Record<string, string> = {
   credit: "Kelebihan jadi saldo",
   refund_request: "Minta persetujuan refund",
   kpi_alert: "Target meleset",
+};
+
+/** An action whose message Reeve wrote but did not send (the owner sends it from their own WhatsApp). The core outcome type does not list it yet. */
+const isPrepared = (outcome: string) => outcome === "prepared";
+const PREPARED_ACTION: Record<string, string> = {
+  reminder: "Pengingat siap dikirim",
+  notice: "Surat peringatan siap dikirim",
 };
 
 export function RunScreen(props: ScreenProps) {
@@ -141,11 +150,11 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
   const lineage = (record.lineage ?? []).join(",");
   const [rails, setRails] = useState<RailInfo[]>([]);
   const [rail, setRail] = useState("mock");
-  const [op, setOp] = useState<OperationRecord | null>(null);
+  const [op, setOp] = useState<RentOperation | null>(null);
   const [transfer, setTransfer] = useState(false);
   const [tenant, setTenant] = useState("");
   const [amount, setAmount] = useState(1_500_000);
-  const { busy, error, setError, guard } = useGuard<OperationRecord>(
+  const { busy, error, setError, guard } = useGuard<RentOperation>(
     setOp,
     onChange,
   );
@@ -164,7 +173,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
       .then((list) =>
         setOp(
           (list.find((o) => ids.includes(o.rulebookId) && !("kind" in o)) as
-            OperationRecord | undefined) ?? null,
+            RentOperation | undefined) ?? null,
         ),
       );
   }, [record.id, lineage]);
@@ -342,6 +351,8 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
         </Group>
       )}
 
+      <WhatsAppQueue op={op} onChange={setOp} />
+
       {open.length > 0 && (
         <Group header="Butuh keputusanmu">
           {open.map((x) => (
@@ -455,19 +466,27 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
             .map((a, n) => (
               <Row
                 key={n}
-                title={`${ACTION[a.type] ?? a.type}${a.amount ? ` · ${rupiah(a.amount)}` : ""}`}
+                title={`${(isPrepared(a.outcome) && PREPARED_ACTION[a.type]) || ACTION[a.type] || a.type}${a.amount ? ` · ${rupiah(a.amount)}` : ""}`}
                 subtitle={`${dayDate(a.date)} · ${nameOf(a.tenant)}`}
                 trailing={
                   a.outcome === "blocked" ? (
                     <span className="ios-pill ios-pill--bad">Ditahan</span>
                   ) : a.outcome === "logged" ? (
                     <span className="ios-pill">Dicatat</span>
+                  ) : isPrepared(a.outcome) ? (
+                    <span className="ios-pill ios-pill--wait">Siap dikirim</span>
                   ) : undefined
                 }
               />
             ))}
         </Group>
       )}
+
+      <CostPanel
+        rulebookId={record.id}
+        operationId={op.id}
+        version={`${op.clock}|${op.actions.length}|${op.status}`}
+      />
 
       <Sheet
         open={transfer}
@@ -521,8 +540,8 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
 // ── Any SOP: tool calls on the owner's connected apps ──
 
 function GenericRun({ record, hasKey, onChange, back }: RunProps) {
-  const [op, setOp] = useState<GenericOperationRecord | null>(null);
-  const { busy, error, setError, guard } = useGuard<GenericOperationRecord>(
+  const [op, setOp] = useState<GenericOperation | null>(null);
+  const { busy, error, setError, guard } = useGuard<GenericOperation>(
     setOp,
     onChange,
   );
@@ -535,7 +554,7 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
           (list.find(
             (o) =>
               o.rulebookId === record.id && "kind" in o && o.kind === "generic",
-          ) as GenericOperationRecord | undefined) ?? null,
+          ) as GenericOperation | undefined) ?? null,
         ),
       );
   }, [record.id]);
@@ -623,6 +642,8 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
         </Banner>
       )}
 
+      <WhatsAppQueue op={op} onChange={setOp} />
+
       {open.length > 0 && (
         <Group header="Butuh keputusanmu">
           {open.map((h) => (
@@ -678,9 +699,9 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
               subtitle={`${dayDate(a.date)} · ${a.key}${a.error ? ` · ${a.error}` : ""}`}
               trailing={
                 <span
-                  className={`ios-pill ${a.ok ? (a.via === "log" ? "" : "ios-pill--ok") : "ios-pill--bad"}`}
+                  className={`ios-pill ${a.ok ? (a.via === "log" ? "" : a.via === "whatsapp_link" ? "ios-pill--wait" : "ios-pill--ok") : "ios-pill--bad"}`}
                 >
-                  {a.ok ? (a.via === "log" ? "Dicatat" : "Terkirim") : "Gagal"}
+                  {a.ok ? (a.via === "log" ? "Dicatat" : a.via === "whatsapp_link" ? "Siap dikirim" : "Terkirim") : "Gagal"}
                 </span>
               }
             />
@@ -694,6 +715,12 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
           </p>
         )
       )}
+
+      <CostPanel
+        rulebookId={record.id}
+        operationId={op.id}
+        version={`${op.clock}|${op.sent.length}|${op.status}`}
+      />
     </Screen>
   );
 }
