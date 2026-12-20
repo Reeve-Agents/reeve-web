@@ -30,12 +30,12 @@ interface DigestView {
 const API = "/api/meko/owner";
 const jejak = (r: string) => `/?view=jejak&receipt=${r}`;
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-const TOOL: Record<string, string> = { TELEGRAM_SEND_MESSAGE: "Pesan", WHATSAPP_REPLY: "Balasan" };
+const TOOL: Record<string, string> = { TELEGRAM_SEND_MESSAGE: "Message", WHATSAPP_REPLY: "Reply" };
 
 async function call<T>(path: string, body?: unknown): Promise<T> {
   const res = await fetch(`${API}${path}`, { method: body === undefined ? "GET" : "POST", credentials: "include", headers: body === undefined ? undefined : { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
   const json = (await res.json().catch(() => ({}))) as T & { error?: string };
-  if (!res.ok) throw new Error(json.error ?? `Gagal (${res.status})`);
+  if (!res.ok) throw new Error(json.error ?? `Failed (${res.status})`);
   return json;
 }
 
@@ -49,24 +49,24 @@ export function DigestSection() {
   }, []);
   return (
     <section className="kd-calm" aria-labelledby="kd-digest">
-      <h2 id="kd-digest">Ringkasan hari ini</h2>
+      <h2 id="kd-digest">Today's digest</h2>
       {error && <p className="jejak-verdict bad">{error}</p>}
       {!d ? (
-        !error && <p className="tm-note">Memuat…</p>
+        !error && <p className="tm-note">Loading…</p>
       ) : (
         <>
-          <pre className="kd-digest" aria-label="Isi ringkasan">
+          <pre className="kd-digest" aria-label="Digest content">
             {d.text}
           </pre>
           <div className="tm-yesno">
             <a className="tm-yes kd-link-btn" href={d.wa_me} target="_blank" rel="noreferrer">
-              Kirim lewat WhatsApp
+              Send via WhatsApp
             </a>
           </div>
           <p className="tm-note kd-channel">
-            Telegram: {d.channel.telegram_linked ? "terhubung, kirim /ringkasan kapan saja" : "belum terhubung"}. Pengiriman otomatis: {d.channel.live ? "aktif" : "mati"}.
+            Telegram: {d.channel.telegram_linked ? "linked, send /ringkasan any time" : "not linked"}. Automatic sending: {d.channel.live ? "on" : "off"}.
           </p>
-          <p className="tm-note">Tidak ada yang dikirim sendiri kecuali Anda mengaktifkannya. Tombol WhatsApp hanya membuka pesan yang Anda kirim sendiri.</p>
+          <p className="tm-note">Nothing is sent on its own unless you turn it on. The WhatsApp button only opens a message that you send yourself.</p>
         </>
       )}
     </section>
@@ -100,7 +100,7 @@ export function OutboxSection({ onChange }: { onChange?: () => void }) {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, [open]);
-  // When a countdown ends the server runs the item; fetch again to show "Sudah jalan".
+  // When a countdown ends the server runs the item; fetch again to show "Already ran".
   const expired = box?.items.some((i) => i.status === "staged" && (deadline[i.id] ?? 0) <= now) ?? false;
   useEffect(() => {
     if (!expired) return;
@@ -110,13 +110,13 @@ export function OutboxSection({ onChange }: { onChange?: () => void }) {
 
   return (
     <section className="kd-calm" aria-labelledby="kd-outbox">
-      <h2 id="kd-outbox">Jalan sendiri, bisa dibatalkan</h2>
-      <p className="jejak-why">Tindakan yang jalan sendiri menunggu {box ? Math.round(box.window_seconds / 60) : 10} menit dulu. Batalkan sebelum waktunya habis dan tindakan itu tidak pernah dikirim; jenisnya turun satu level. Setelah itu sudah jalan dan tidak bisa ditarik.</p>
+      <h2 id="kd-outbox">Runs on its own, can be cancelled</h2>
+      <p className="jejak-why">Actions that run on their own wait {box ? Math.round(box.window_seconds / 60) : 10} minutes first. Cancel before the time runs out and the action is never sent; its kind drops one level. After that it has run and cannot be pulled back.</p>
       {error && <p className="jejak-verdict bad">{error}</p>}
       {!box ? (
-        !error && <p className="tm-note">Memuat…</p>
+        !error && <p className="tm-note">Loading…</p>
       ) : box.items.length === 0 ? (
-        <p className="tm-note">Belum ada tindakan yang jalan sendiri.</p>
+        <p className="tm-note">No actions have run on their own yet.</p>
       ) : (
         <ul className="tm-cards kd-outbox">
           {box.items.map((i) => (
@@ -158,22 +158,22 @@ function OutCard({ item, left, onDone }: { item: OutItem; left: number; onDone: 
       <p className="tm-title">{TOOL[item.tool] ?? item.tool}</p>
       {staged ? (
         <>
-          <p className="kd-count" role="timer" aria-label="Sisa waktu untuk membatalkan">
+          <p className="kd-count" role="timer" aria-label="Time left to cancel">
             {mmss(left)}
           </p>
           <div className="tm-yesno">
             <button type="button" className="tm-no" disabled={busy || left <= 0} onClick={undo}>
-              Batalkan
+              Cancel
             </button>
           </div>
         </>
       ) : (
         <p className="tm-answered">
-          {isUndone ? "Dibatalkan" : item.status === "done" ? "Sudah jalan" : item.status === "failed" ? "Gagal jalan" : "Sedang jalan"}
+          {isUndone ? "Cancelled" : item.status === "done" ? "Already ran" : item.status === "failed" ? "Failed to run" : "Running"}
           {receipt && (
             <>
               {" "}
-              · <a href={jejak(receipt)}>lihat bukti</a>
+              · <a href={jejak(receipt)}>view proof</a>
             </>
           )}
         </p>
