@@ -3,11 +3,12 @@ import { packFor, type DomainPack, type PackView } from "@reeve/core/packs";
 import { shortDate as enDate } from "@reeve/core/simview";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, type GenericOperationRecord, type Health, type LedgerView, type PreparedMessage, type RulebookRecord, type RunRecord } from "../api";
-import { longDate, rupiah, toolWords } from "../studio/plain";
+import { rupiah, toolWords } from "../studio/plain";
 import { loadMinimarketSample } from "./sample";
 
-/** The owner app speaks Indonesian, like the owner studio: "15 Nov". */
-const shortDate = (date: string) => enDate(date, "id");
+/** The owner app is in English: "Nov 15". */
+const shortDate = (date: string) => enDate(date, "en");
+const longDate = (iso: string) => new Date(iso).toLocaleString("en-US", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** ?sample=minimarket shows the minimarket pack's real CreateOS run, read-only. */
 const SAMPLE = new URLSearchParams(window.location.search).get("sample") === "minimarket";
@@ -59,7 +60,7 @@ export function OwnerApp({ onStudio }: { onStudio: () => void }) {
 
   const events = run?.results?.simulation.events ?? [];
   // The domain pack decides the nouns, statuses and KPIs; the tabs stay the same for every business.
-  const pack = useMemo(() => packFor(record?.rulebook, "id"), [record]);
+  const pack = useMemo(() => packFor(record?.rulebook, "en"), [record]);
   const days = useMemo(() => pack.days(events), [pack, events]);
   const firstMonth = days.filter((d) => d.slice(0, 7) === days[0]?.slice(0, 7));
   // Open on the KPI check day (the 15th) when the run has one, else the last day of the first month.
@@ -67,10 +68,10 @@ export function OwnerApp({ onStudio }: { onStudio: () => void }) {
   const current = day ?? defaultDay;
   const view = useMemo(() => (current ? pack.view(events, current, record?.rulebook) : null), [pack, events, current, record]);
   const tabs: { key: Tab; label: string }[] = [
-    { key: "today", label: "Hari ini" },
-    { key: "approvals", label: "Persetujuan" },
+    { key: "today", label: "Today" },
+    { key: "approvals", label: "Approvals" },
     { key: "entities", label: pack.entity.many },
-    { key: "ledger", label: "Bukti" },
+    { key: "ledger", label: "Proof" },
   ];
 
   const guard = async (label: string, fn: () => Promise<void>) => {
@@ -121,7 +122,7 @@ export function OwnerApp({ onStudio }: { onStudio: () => void }) {
 
       {SAMPLE && (
         <p className="owner__sample">
-          Contoh usaha: uji coba asli paket minimarket di CreateOS. Hanya untuk dilihat; persetujuan dilakukan di ruang kerjamu sendiri.
+          Sample business: a real trial run of the minimarket pack on CreateOS. View only; approvals happen in your own workspace.
         </p>
       )}
 
@@ -132,13 +133,13 @@ export function OwnerApp({ onStudio }: { onStudio: () => void }) {
       )}
 
       <main className="owner__main">
-        {!loaded && <p className="owner__empty">Memuat usahamu…</p>}
+        {!loaded && <p className="owner__empty">Loading your business…</p>}
         {loaded && !record && (
           <div className="owner__empty">
-            <p>Belum ada aturan.</p>
-            <p>Ceritakan SOP-mu di studio, nanti Reeve menyusunnya jadi aturan.</p>
+            <p>No rules yet.</p>
+            <p>Describe your SOP in the studio and Reeve will turn it into rules.</p>
             <button type="button" className="o-btn" onClick={onStudio}>
-              Buka studio
+              Open studio
             </button>
           </div>
         )}
@@ -171,7 +172,7 @@ export function OwnerApp({ onStudio }: { onStudio: () => void }) {
         {loaded && tab === "ledger" && <Ledger ledger={ledger} />}
       </main>
 
-      <nav className="tabbar" aria-label="Aplikasi pemilik">
+      <nav className="tabbar" aria-label="Owner app">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -204,8 +205,8 @@ function Today(props: {
   if (!run?.results || !current || !view) {
     return (
       <div className="owner__empty">
-        <p>Belum ada bulan latihan.</p>
-        <p>Jalankan uji coba di studio, nanti tiap harinya muncul di sini.</p>
+        <p>No practice month yet.</p>
+        <p>Run a trial in the studio and each day will show up here.</p>
       </div>
     );
   }
@@ -215,8 +216,8 @@ function Today(props: {
     <div className="o-stack">
       {waiting > 0 && (
         <button type="button" className="o-notice" onClick={onApprovals}>
-          <b>{waiting} menunggu kamu</b>
-          <span>{needsApproval ? "Aturanmu lolos pemeriksaan Auditor. Setujui supaya mulai jalan." : "Reeve menandai hal yang tidak akan diputuskannya sendiri."}</span>
+          <b>{waiting} waiting for you</b>
+          <span>{needsApproval ? "Your rules passed the Auditor check. Approve them to start running." : "Reeve flagged things it will not decide on its own."}</span>
         </button>
       )}
 
@@ -229,7 +230,7 @@ function Today(props: {
           {k.target ? (
             <>
               <span className="o-kpi__of">
-                {k.targetKind === "limit" ? `batas ${k.targetDisplay}` : `dari target ${k.targetDisplay}`}
+                {k.targetKind === "limit" ? `limit ${k.targetDisplay}` : `of ${k.targetDisplay} target`}
               </span>
               <span className="o-track">
                 <span className="o-track__fill" style={{ transform: `scaleX(${Math.min(1, k.value / k.target).toFixed(3)})` }} />
@@ -249,8 +250,8 @@ function Today(props: {
         ))}
       </div>
 
-      <section className="o-card" aria-label="Yang dikerjakan Reeve">
-        <span className="o-label">Yang dikerjakan Reeve, {shortDate(current)}</span>
+      <section className="o-card" aria-label="What Reeve did">
+        <span className="o-label">What Reeve did, {shortDate(current)}</span>
         {view.lines.length ? (
           <ul className="o-list">
             {view.lines.map((l) => (
@@ -258,11 +259,11 @@ function Today(props: {
             ))}
           </ul>
         ) : (
-          <p className="o-muted">Tidak ada yang perlu dikerjakan.</p>
+          <p className="o-muted">Nothing needed doing.</p>
         )}
       </section>
 
-      <p className="o-foot">Bulan latihan dari uji coba {run.id}, diperiksa Auditor sebelum ada yang jalan sungguhan.</p>
+      <p className="o-foot">Practice month from trial {run.id}, checked by the Auditor before anything runs for real.</p>
     </div>
   );
 }
@@ -270,20 +271,20 @@ function Today(props: {
 function DayPicker({ days, current, onDay }: { days: string[]; current: string; onDay: (d: string) => void }) {
   const i = days.indexOf(current);
   return (
-    <div className="o-day" role="group" aria-label="Hari">
-      <button type="button" className="o-day__btn" disabled={i <= 0} onClick={() => onDay(days[i - 1]!)} aria-label="Hari sebelumnya">
+    <div className="o-day" role="group" aria-label="Day">
+      <button type="button" className="o-day__btn" disabled={i <= 0} onClick={() => onDay(days[i - 1]!)} aria-label="Previous day">
         ‹
       </button>
       <span className="o-day__label">
         <b>{shortDate(current)}</b>
-        <span>hari latihan</span>
+        <span>practice day</span>
       </span>
       <button
         type="button"
         className="o-day__btn"
         disabled={i < 0 || i >= days.length - 1}
         onClick={() => onDay(days[i + 1]!)}
-        aria-label="Hari berikutnya"
+        aria-label="Next day"
       >
         ›
       </button>
@@ -311,19 +312,19 @@ function Approvals(props: {
     <div className="o-stack">
       {record.status === "approved" && record.approval ? (
         <section className="o-card o-done">
-          <span className="o-label">Semua beres</span>
-          <h2 className="o-h">{record.rulebook.business_name} sudah jalan</h2>
+          <span className="o-label">All done</span>
+          <h2 className="o-h">{record.rulebook.business_name} is running</h2>
           <p className="o-muted">
-            Disetujui {longDate(record.approval.at)} dengan sidik jarimu. Tercatat di bukti #{record.approval.ledgerSeq}.
+            Approved {longDate(record.approval.at)} with your fingerprint. Recorded in proof #{record.approval.ledgerSeq}.
           </p>
         </section>
       ) : needsApproval ? (
         <section className="o-card o-approve">
-          <span className="o-label o-label--signal">Perlu persetujuanmu</span>
-          <h2 className="o-h">Aturan {record.rulebook.business_name}</h2>
+          <span className="o-label o-label--signal">Needs your approval</span>
+          <h2 className="o-h">{record.rulebook.business_name} rules</h2>
           <p className="o-muted">
-            {record.rulebook.cards.length} aturan · Auditor {run?.verdict?.status === "pass" ? "LULUS" : "GAGAL"}
-            {mutation ? ` · ${mutation.killed} dari ${mutation.total} kesalahan yang ditanam ketahuan` : ""}
+            {record.rulebook.cards.length} rules · Auditor {run?.verdict?.status === "pass" ? "PASSED" : "FAILED"}
+            {mutation ? ` · ${mutation.killed} of ${mutation.total} planted mistakes caught` : ""}
           </p>
           <ul className="o-list o-list--checks">
             {record.rulebook.cards.slice(0, 4).map((c) => (
@@ -331,27 +332,27 @@ function Approvals(props: {
             ))}
           </ul>
           {sample ? (
-            <p className="o-muted">Di ruang kerjamu sendiri, di sinilah kamu menyetujui dengan sidik jari.</p>
+            <p className="o-muted">In your own workspace, this is where you approve with your fingerprint.</p>
           ) : !hasPasskey ? (
             <button type="button" className="o-btn" onClick={onRegister} disabled={busy !== null}>
-              {busy === "passkey" ? "Menunggu perangkatmu…" : "Daftarkan sidik jarimu dulu"}
+              {busy === "passkey" ? "Waiting for your device…" : "Register your fingerprint first"}
             </button>
           ) : (
             <button type="button" className="o-btn" onClick={onApprove} disabled={busy !== null}>
-              {busy === "approve" ? "Konfirmasi di perangkatmu…" : "Setujui dengan sidik jari"}
+              {busy === "approve" ? "Confirm on your device…" : "Approve with fingerprint"}
             </button>
           )}
           <p className="o-foot">
-            Kamu menyetujui persis uji coba yang sudah diaudit ini: tanda terima {run?.receipt?.receipt_hash.slice(0, 12)}…
+            You are approving exactly this audited trial: receipt {run?.receipt?.receipt_hash.slice(0, 12)}…
           </p>
         </section>
       ) : (
         <section className="o-card">
-          <span className="o-label">Tidak ada yang perlu disetujui</span>
+          <span className="o-label">Nothing to approve</span>
           <p className="o-muted">
             {run?.verdict?.status === "fail"
-              ? "Auditor menghentikan uji coba terakhir. Builder harus memperbaikinya dulu sebelum sampai ke kamu."
-              : "Begitu Auditor meloloskan uji coba, aturannya muncul di sini untuk kamu setujui."}
+              ? "The Auditor stopped the last trial. The Builder has to fix it before it reaches you."
+              : "Once the Auditor passes a trial, its rules show up here for you to approve."}
           </p>
         </section>
       )}
@@ -361,16 +362,16 @@ function Approvals(props: {
 
       {view && view.exceptions.length > 0 && (
         <section className="o-card">
-          <span className="o-label">{record.status === "approved" && record.rulebook.pack === "generic" ? "Di bulan yang diaudit" : "Ditandai untukmu"}</span>
-          <p className="o-muted">Kasus di luar aturan. Reeve tidak memutuskannya sendiri.</p>
+          <span className="o-label">{record.status === "approved" && record.rulebook.pack === "generic" ? "In the audited month" : "Flagged for you"}</span>
+          <p className="o-muted">Cases outside the rules. Reeve does not decide these on its own.</p>
           <ul className="o-list">
             {view.exceptions.map((x) => (
               <li key={x.id} className="o-flag">
                 <span className="o-flag__date">{shortDate(x.date)}</span>
                 <span>{x.text}</span>
                 <span className="o-flag__opts">
-                  Pilihan: {orWords(x.options)}
-                  {x.needsPasskey ? " (pakai sidik jari)" : ""}
+                  Options: {orWords(x.options)}
+                  {x.needsPasskey ? " (needs fingerprint)" : ""}
                 </span>
               </li>
             ))}
@@ -380,7 +381,7 @@ function Approvals(props: {
 
       {questions.length > 0 && (
         <section className="o-card">
-          <span className="o-label">Pertanyaan untukmu</span>
+          <span className="o-label">Questions for you</span>
           <ul className="o-list">
             {questions.map((q) => (
               <li key={q}>{q}</li>
@@ -396,7 +397,7 @@ function Approvals(props: {
 function Entities(props: { pack: DomainPack; view: PackView | null; days: string[]; current: string | null; onDay: (d: string) => void }) {
   const { pack, view, days, current, onDay } = props;
   const [open, setOpen] = useState<string | null>(null);
-  if (!current || !view) return <p className="owner__empty">Belum ada bulan latihan.</p>;
+  if (!current || !view) return <p className="owner__empty">No practice month yet.</p>;
   const sel = view.entities.find((e) => e.id === open);
   const tone = (status: string) => pack.statuses[status]?.tone ?? "idle";
   const label = (status: string) => pack.statuses[status]?.label ?? status;
@@ -429,7 +430,7 @@ function Entities(props: { pack: DomainPack; view: PackView | null; days: string
           {sel.flags.length > 0 && <p className="o-foot">{sel.flags.join(" · ")}</p>}
         </section>
       ) : (
-        <p className="o-muted">Ketuk {pack.entity.one.toLowerCase()} untuk melihat kondisinya.</p>
+        <p className="o-muted">Tap a {pack.entity.one.toLowerCase()} to see how it is doing.</p>
       )}
       <ul className="o-legend">
         {used.map((st) => (
@@ -445,12 +446,12 @@ function Entities(props: { pack: DomainPack; view: PackView | null; days: string
 
 /* ---------------- Ledger ---------------- */
 /* ---------------- Live run (Any SOP) ---------------- */
-/** "A, B atau C". */
-const orWords = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} atau ${xs.at(-1)}` : (xs[0] ?? ""));
+/** "A, B or C". */
+const orWords = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} or ${xs.at(-1)}` : (xs[0] ?? ""));
 
-/** A held action in Indonesian; the API's own text is English. */
+/** A held action in plain words. */
 const heldWords = (h: GenericOperationRecord["held"][number]) =>
-  `${h.tool ? toolWords(h.tool) : "Aksi"} untuk ${h.key}${h.amount !== undefined ? `, sekitar ${rupiah(h.amount)}` : ""}. Di atas batasmu, kirim?`;
+  `${h.tool ? toolWords(h.tool) : "Action"} for ${h.key}${h.amount !== undefined ? `, about ${rupiah(h.amount)}` : ""}. Above your limit, send it?`;
 
 /** Actions the approved rules held above your limit in the live run: send each with your fingerprint, or don't. */
 function LiveHeld({ record, hasPasskey }: { record: RulebookRecord; hasPasskey: boolean }) {
@@ -485,9 +486,9 @@ function LiveHeld({ record, hasPasskey }: { record: RulebookRecord; hasPasskey: 
   };
   return (
     <section className="o-card">
-      <span className="o-label">{open.length ? "Menunggu kamu" : "Berjalan"}</span>
+      <span className="o-label">{open.length ? "Waiting for you" : "Running"}</span>
       <p className="o-muted">
-        Berjalan {op.clock ? `sampai ${shortDate(op.clock)}` : "sejak hari ini"} · {sent} terkirim · {op.held.filter((h) => h.kind === "blocked").length} ditahan aturan larangan
+        Running {op.clock ? `until ${shortDate(op.clock)}` : "since today"} · {sent} sent · {op.held.filter((h) => h.kind === "blocked").length} held by prohibition rules
       </p>
       {error && <p className="owner__error">{error}</p>}
       <ul className="o-list">
@@ -497,10 +498,10 @@ function LiveHeld({ record, hasPasskey }: { record: RulebookRecord; hasPasskey: 
             <span>{heldWords(h)}</span>
             <span className="o-actions">
               <button type="button" className="o-btn" disabled={busy !== null || !hasPasskey} onClick={() => void act(h.id, true)}>
-                {busy === h.id ? "Konfirmasi di perangkatmu…" : "Kirim dengan sidik jari"}
+                {busy === h.id ? "Confirm on your device…" : "Send with fingerprint"}
               </button>
               <button type="button" className="o-btn o-btn--ghost" disabled={busy !== null} onClick={() => void act(h.id, false)}>
-                Jangan kirim
+                Do not send
               </button>
             </span>
           </li>
@@ -510,11 +511,11 @@ function LiveHeld({ record, hasPasskey }: { record: RulebookRecord; hasPasskey: 
   );
 }
 
-const MESSAGE_KIND: Record<PreparedMessage["kind"], string> = { bill: "Tagihan", late_fee: "Denda", reminder: "Pengingat", notice: "Surat peringatan", purchase_order: "Pesanan barang" };
+const MESSAGE_KIND: Record<PreparedMessage["kind"], string> = { bill: "Bill", late_fee: "Late fee", reminder: "Reminder", notice: "Warning letter", purchase_order: "Purchase order" };
 
 /**
  * Messages the Operator wrote for you to send from your own WhatsApp. Reeve sends nothing there: open the link, press send in
- * WhatsApp, then mark it. "Terkirim" is your word; Reeve cannot see WhatsApp.
+ * WhatsApp, then mark it. "Sent" is your word; Reeve cannot see WhatsApp.
  */
 function LiveMessages({ record }: { record: RulebookRecord }) {
   const [messages, setMessages] = useState<{ opId: string; list: PreparedMessage[] } | null>(null);
@@ -545,8 +546,8 @@ function LiveMessages({ record }: { record: RulebookRecord }) {
   };
   return (
     <section className="o-card">
-      <span className="o-label">Siap dikirim lewat WhatsApp</span>
-      <p className="o-muted">Reeve tidak mengirim apa pun lewat WhatsApp. Buka WhatsApp, tekan kirim sendiri, lalu tandai terkirim.</p>
+      <span className="o-label">Ready to send on WhatsApp</span>
+      <p className="o-muted">Reeve does not send anything on WhatsApp. Open WhatsApp, press send yourself, then mark it as sent.</p>
       {error && <p className="owner__error">{error}</p>}
       <ul className="o-list">
         {waiting.map((m) => (
@@ -556,10 +557,10 @@ function LiveMessages({ record }: { record: RulebookRecord }) {
             <span className="o-preview">{m.text}</span>
             <span className="o-actions">
               <a className="o-btn" href={m.url} target="_blank" rel="noopener noreferrer">
-                Buka WhatsApp
+                Open WhatsApp
               </a>
               <button type="button" className="o-btn o-btn--ghost" disabled={busy !== null} onClick={() => void mark(m)}>
-                {busy === m.id ? "Menandai…" : "Tandai terkirim"}
+                {busy === m.id ? "Marking…" : "Mark as sent"}
               </button>
             </span>
           </li>
@@ -569,24 +570,24 @@ function LiveMessages({ record }: { record: RulebookRecord }) {
   );
 }
 
-/** Ledger rows in short words for the pills (the owner studio's Bukti screen has the long ones). */
-const KIND: Record<string, string> = { receipt: "Uji coba", approval: "Disetujui", operation: "Berjalan", anchor: "Disegel" };
-const VERDICT: Record<string, string> = { pass: "Lulus", fail: "Gagal" };
+/** Ledger rows in short words for the pills (the owner studio's Proof screen has the long ones). */
+const KIND: Record<string, string> = { receipt: "Trial", approval: "Approved", operation: "Running", anchor: "Sealed" };
+const VERDICT: Record<string, string> = { pass: "Passed", fail: "Failed" };
 function ledgerWord(e: LedgerView["entries"][number]): string {
   if (e.kind === "receipt" && typeof e.verdict === "string") return VERDICT[e.verdict] ?? e.verdict;
-  if (e.kind === "anchor" && !e.tx) return "Segel lokal";
+  if (e.kind === "anchor" && !e.tx) return "Local seal";
   return KIND[e.kind] ?? e.kind;
 }
-const stamp = (iso: string) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const stamp = (iso: string) => new Date(iso).toLocaleString("en-US", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 function Ledger({ ledger }: { ledger: LedgerView | null }) {
-  if (!ledger) return <p className="owner__empty">Memuat bukti…</p>;
+  if (!ledger) return <p className="owner__empty">Loading proof…</p>;
   return (
     <div className="o-stack">
       <section className="o-card">
-        <span className="o-label">Rekam jejak</span>
-        <h2 className="o-h">{ledger.intact ? "Semua catatan utuh" : "Ada catatan yang berubah"}</h2>
-        <p className="o-muted">Setiap uji coba, persetujuan dan hari berjalan dicatat berantai. Mengubah satu catatan merusak semua catatan sesudahnya.</p>
+        <span className="o-label">Track record</span>
+        <h2 className="o-h">{ledger.intact ? "All records intact" : "A record has changed"}</h2>
+        <p className="o-muted">Every trial, approval and running day is recorded in a chain. Changing one record breaks every record after it.</p>
       </section>
       <ul className="o-ledger">
         {[...ledger.entries].reverse().slice(0, 20).map((e) => (

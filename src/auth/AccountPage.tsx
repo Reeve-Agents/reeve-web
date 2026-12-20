@@ -37,7 +37,7 @@ export function AccountPage() {
   return (
     <div className="ios">
       <div className="ios-shell">
-        <Screen title="Akun" back={{ label: "Reeve", onClick: () => window.location.assign("/?view=studio") }}>
+        <Screen title="Account" back={{ label: "Reeve", onClick: () => window.location.assign("/?view=studio") }}>
           {error && (
             <Banner tone="danger" onClose={() => setError(null)}>
               {error}
@@ -45,9 +45,9 @@ export function AccountPage() {
           )}
           {notice && <Banner tone="info">{notice}</Banner>}
 
-          <Group header="Masuk">
-            <Row icon={KeyRound} tone="lime" title="Passkey" subtitle="Face ID, sidik jari atau PIN untuk masuk dan menyetujui" value={account ? String(account.passkeys) : "…"} />
-            <Row icon={Mail} tone="blue" title="Email cadangan" subtitle={account?.email ?? "Belum ada. Dipakai kalau passkey tidak bisa."} />
+          <Group header="Sign-in">
+            <Row icon={KeyRound} tone="lime" title="Passkey" subtitle="Face ID, fingerprint or PIN to sign in and approve" value={account ? String(account.passkeys) : "…"} />
+            <Row icon={Mail} tone="blue" title="Backup email" subtitle={account?.email ?? "None yet. Used when a passkey is not available."} />
           </Group>
 
           <Button
@@ -58,19 +58,19 @@ export function AccountPage() {
             onClick={() =>
               void act("passkey", async () => {
                 setAccount(await auth.createPasskey());
-                setNotice("Passkey perangkat ini sudah ditambahkan.");
+                setNotice("A passkey for this device has been added.");
               })
             }
           >
-            Tambah passkey di perangkat ini
+            Add a passkey on this device
           </Button>
 
           {emailLogin && !account?.email && (
             <>
-              <Group header="Tambah email cadangan" footer="Kami kirim link sekali pakai. Setelah dibuka, email ini bisa dipakai untuk masuk.">
+              <Group header="Add a backup email" footer="We send a one-time link. Once opened, this email can be used to sign in.">
                 <li className="ios-field">
                   <label htmlFor="acct-email">Email</label>
-                  <input id="acct-email" type="email" inputMode="email" autoComplete="email" placeholder="nama@usaha.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <input id="acct-email" type="email" inputMode="email" autoComplete="email" placeholder="name@business.com" value={email} onChange={(e) => setEmail(e.target.value)} />
                 </li>
               </Group>
               <Button
@@ -81,11 +81,11 @@ export function AccountPage() {
                 onClick={() =>
                   void act("email", async () => {
                     await auth.sendEmailLink(email);
-                    setNotice(`Link dikirim ke ${email.trim().toLowerCase()}. Buka di perangkat ini untuk menyambungkannya.`);
+                    setNotice(`Link sent to ${email.trim().toLowerCase()}. Open it on this device to connect it.`);
                   })
                 }
               >
-                Kirim link
+                Send link
               </Button>
             </>
           )}
@@ -102,7 +102,7 @@ export function AccountPage() {
               })
             }
           >
-            Keluar
+            Sign out
           </Button>
         </Screen>
       </div>
