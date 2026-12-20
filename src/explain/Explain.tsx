@@ -1,8 +1,9 @@
-// "Jejak keputusan": explain one agent decision from its Meko trace, with the chain it came from
+// "Decision trace" (route: jejak): explain one agent decision from its Meko trace, with the chain it came from
 // and the proof that the trace was not changed. Public and read-only (pseudonymised demo data).
 import { useEffect, useState } from "react";
 import "./explain.css";
 
+/** English by default; Indonesian stays one tap away for the tenants and owners it was written for. */
 type Lang = "id" | "en";
 
 interface Item {
@@ -150,7 +151,7 @@ const ACTION: Record<string, [string, string]> = {
 
 const label = (m: Record<string, [string, string]>, k: string | undefined, l: Lang) => (k && m[k] ? m[k][l === "id" ? 0 : 1] : (k ?? "-"));
 const tr = (pair: readonly [string, string], l: Lang) => pair[l === "id" ? 0 : 1];
-const when = (iso: string) => new Date(iso).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+const when = (iso: string, l: Lang) => new Date(iso).toLocaleString(l === "id" ? "id-ID" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
 const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
 
 /** The three decisions a judge should open first: a fee, a fee held by an owner exception, and the tenant's own question. */
@@ -229,7 +230,7 @@ function pretty(json: string | undefined): string {
 
 export function ExplainPage() {
   const params = new URLSearchParams(window.location.search);
-  const [lang, setLang] = useState<Lang>(params.get("lang") === "en" ? "en" : "id");
+  const [lang, setLang] = useState<Lang>(params.get("lang") === "id" ? "id" : "en");
   const receipt = params.get("receipt");
   return (
     <div className="jejak">
@@ -237,7 +238,7 @@ export function ExplainPage() {
         <a className="jejak-brand" href="/?view=jejak">
           Reeve
         </a>
-        <button type="button" className="jejak-lang" onClick={() => setLang(lang === "id" ? "en" : "id")} aria-label="Bahasa / Language">
+        <button type="button" className="jejak-lang" onClick={() => setLang(lang === "id" ? "en" : "id")} aria-label="Language">
           {lang === "id" ? "EN" : "ID"}
         </button>
       </header>
@@ -261,7 +262,7 @@ function List({ lang }: { lang: Lang }) {
       })
       .catch((e: Error) => setError(e.message));
   }, [agent]);
-  const q = lang === "en" ? "&lang=en" : "";
+  const q = lang === "id" ? "&lang=id" : "";
   const stories = all ? STORIES.flatMap((s) => {
     const hit = all.find((d) => d.action === s.action && d.subject === s.subject);
     return hit ? [{ ...s, receipt: hit.receipt }] : [];
@@ -308,13 +309,13 @@ function List({ lang }: { lang: Lang }) {
       <ul className="jejak-rows">
         {items?.map((d) => (
           <li key={d.receipt}>
-            <a href={`/?view=jejak&receipt=${d.receipt}${lang === "en" ? "&lang=en" : ""}`}>
+            <a href={`/?view=jejak&receipt=${d.receipt}${q}`}>
               <span className={`jejak-agent a-${d.agent}`}>{label(AGENT, d.agent, lang)}</span>
               <span className="jejak-row-main">
                 <b>{label(ACTION, d.action, lang)}</b>
                 {d.subject && <span> · {d.subject}</span>}
               </span>
-              <span className="jejak-row-time">{when(d.at)}</span>
+              <span className="jejak-row-time">{when(d.at, lang)}</span>
             </a>
           </li>
         ))}
@@ -339,16 +340,17 @@ function One({ receipt, lang }: { receipt: string; lang: Lang }) {
   const subj = d.decision.subject;
   const room = roomMatcher(subj);
   const biz = businessDate(d.trace?.input, lang);
+  const q = lang === "id" ? "&lang=id" : "";
   return (
     <main>
-      <a className="jejak-back" href={`/?view=jejak${lang === "en" ? "&lang=en" : ""}`}>
+      <a className="jejak-back" href={`/?view=jejak${q}`}>
         ‹ {tr(T.back, lang)}
       </a>
       <h1>{label(ACTION, d.decision.action, lang)}</h1>
       <p className="jejak-sub">
         {label(AGENT, d.decision.agent, lang)}
         {subj ? ` · ${subj}` : ""}
-        {biz ? ` · ${tr(T.bizDate, lang)} ${biz} · ${tr(T.ran, lang)} ${when(d.decision.at)}` : ` · ${when(d.decision.at)}`}
+        {biz ? ` · ${tr(T.bizDate, lang)} ${biz} · ${tr(T.ran, lang)} ${when(d.decision.at, lang)}` : ` · ${when(d.decision.at, lang)}`}
       </p>
       <p className={v.ok ? "jejak-verdict ok" : "jejak-verdict bad"}>
         <span aria-hidden="true">{v.ok ? "✓" : "✕"}</span> {v.ok ? tr(T.ok, lang) : v.problem}
@@ -414,7 +416,7 @@ function One({ receipt, lang }: { receipt: string; lang: Lang }) {
       <ol className="jejak-chain">
         {d.chain.map((c) => (
           <li key={c.receipt} className={c.current ? "current" : ""}>
-            <a href={`/?view=jejak&receipt=${c.receipt}${lang === "en" ? "&lang=en" : ""}`}>
+            <a href={`/?view=jejak&receipt=${c.receipt}${q}`}>
               <span className={`jejak-agent a-${c.agent}`}>{label(AGENT, c.agent, lang)}</span>
               <b>{label(ACTION, c.action, lang)}</b>
               {c.subject && <span> · {c.subject}</span>}

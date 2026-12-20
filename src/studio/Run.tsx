@@ -31,28 +31,28 @@ const dayNumber = (start: string, date: string) =>
   Math.round((Date.parse(date) - Date.parse(start)) / DAY) + 1;
 
 const PAY: Record<string, [string, string]> = {
-  paid: ["Lunas", "ios-pill--ok"],
-  open: ["Belum bayar", "ios-pill--wait"],
-  expired: ["Kedaluwarsa", "ios-pill--bad"],
-  void: ["Dibatalkan", ""],
+  paid: ["Paid", "ios-pill--ok"],
+  open: ["Unpaid", "ios-pill--wait"],
+  expired: ["Expired", "ios-pill--bad"],
+  void: ["Cancelled", ""],
 };
 
 const ACTION: Record<string, string> = {
-  invoice: "Tagihan dikirim",
-  reminder: "Pengingat dikirim",
-  late_fee: "Denda ditagihkan",
-  notice: "Surat peringatan dikirim",
-  payment: "Pembayaran tercatat",
-  credit: "Kelebihan jadi saldo",
-  refund_request: "Minta persetujuan refund",
-  kpi_alert: "Target meleset",
+  invoice: "Invoice sent",
+  reminder: "Reminder sent",
+  late_fee: "Late fee charged",
+  notice: "Notice sent",
+  payment: "Payment recorded",
+  credit: "Overpayment credited",
+  refund_request: "Refund approval requested",
+  kpi_alert: "Target missed",
 };
 
 /** An action whose message Reeve wrote but did not send (the owner sends it from their own WhatsApp). The core outcome type does not list it yet. */
 const isPrepared = (outcome: string) => outcome === "prepared";
 const PREPARED_ACTION: Record<string, string> = {
-  reminder: "Pengingat siap dikirim",
-  notice: "Surat peringatan siap dikirim",
+  reminder: "Reminder ready to send",
+  notice: "Notice ready to send",
 };
 
 export function RunScreen(props: ScreenProps) {
@@ -60,11 +60,11 @@ export function RunScreen(props: ScreenProps) {
   if (!s.record || !s.approved) {
     return (
       <Screen
-        title="Jalankan"
+        title="Run"
         back={back}
         dock={
           <Button onClick={() => go(s.passed ? "approve" : "test")}>
-            {s.passed ? "Ke Setujui" : "Ke uji coba"}
+            {s.passed ? "Go to Approve" : "Go to Test"}
           </Button>
         }
       >
@@ -72,10 +72,10 @@ export function RunScreen(props: ScreenProps) {
           <span className="ios-hero__mark ios-hero__mark--wait">
             <Play size={40} strokeWidth={2} aria-hidden />
           </span>
-          <h2 className="ios-hero__title">Setujui dulu</h2>
+          <h2 className="ios-hero__title">Approve first</h2>
           <p className="ios-hero__sub">
-            Reeve baru bekerja di aplikasimu yang sungguhan setelah kamu
-            menyetujui aturan yang lulus uji coba.
+            Reeve only works in your real apps after you approve rules
+            that passed the test.
           </p>
         </div>
       </Screen>
@@ -84,15 +84,15 @@ export function RunScreen(props: ScreenProps) {
   const pack = packOf(s.record.rulebook);
   if (pack === "minimarket") {
     return (
-      <Screen title="Jalankan" back={back}>
+      <Screen title="Run" back={back}>
         <div className="ios-hero">
           <span className="ios-hero__mark ios-hero__mark--wait">
             <Store size={40} strokeWidth={2} aria-hidden />
           </span>
-          <h2 className="ios-hero__title">Untuk toko: segera</h2>
+          <h2 className="ios-hero__title">For shops: coming soon</h2>
           <p className="ios-hero__sub">
-            Aturan tokomu sudah lulus uji coba dan disetujui. Sambungan ke kasir
-            dan supplier sedang kami siapkan.
+            Your shop rules passed the test and are approved. We are still
+            building the links to the till and suppliers.
           </p>
         </div>
       </Screen>
@@ -203,7 +203,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
     const chosen = rails.find((r) => r.id === rail);
     return (
       <Screen
-        title="Jalankan"
+        title="Run"
         back={back}
         dock={
           <Button
@@ -214,25 +214,25 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
             disabled={!chosen?.available}
             icon={Play}
           >
-            Mulai jalankan
+            Start running
           </Button>
         }
       >
         <p className="ios-lede">
-          Penghuni membayar tagihan lewat penyedia pembayaran. Pilih salah satu.
+          Tenants pay invoices through a payment provider. Pick one.
         </p>
         {error && <Banner tone="danger">{error}</Banner>}
         <Group
-          header="Terima pembayaran lewat"
-          footer="Mode uji: tidak ada uang sungguhan yang berpindah. Kunci asli ditolak."
+          header="Accept payments through"
+          footer="Test mode: no real money moves. Live keys are refused."
         >
           {rails.map((r) => (
             <Row
               key={r.id}
               icon={Banknote}
               tone={r.id === "mock" ? "plain" : "green"}
-              title={r.id === "mock" ? "Simulasi" : `${r.label} (uji)`}
-              subtitle={r.available ? r.note : "Belum diatur di server"}
+              title={r.id === "mock" ? "Simulation" : `${r.label} (test)`}
+              subtitle={r.available ? r.note : "Not set up on the server"}
               disabled={!r.available}
               onClick={() => setRail(r.id)}
               chevron={false}
@@ -242,7 +242,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
                     className="ios-check"
                     size={22}
                     strokeWidth={2.6}
-                    aria-label="dipilih"
+                    aria-label="selected"
                   />
                 ) : undefined
               }
@@ -265,7 +265,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
   return (
     <Screen
       title={
-        op.clock ? `Hari ke-${dayNumber(op.startDate, op.clock)}` : "Jalankan"
+        op.clock ? `Day ${dayNumber(op.startDate, op.clock)}` : "Jalankan"
       }
       back={back}
       dock={
@@ -277,10 +277,10 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
             icon={Play}
           >
             {running
-              ? "Aturan sedang berjalan…"
+              ? "Rules running…"
               : op.clock
-                ? `Jalankan ${dayDate(next)}`
-                : `Mulai ${dayDate(next)}: kirim tagihan`}
+                ? `Run ${dayDate(next)}`
+                : `Start ${dayDate(next)}: send invoices`}
           </Button>
           {op.clock && (
             <div className="ios-btn-row">
@@ -294,7 +294,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
                 }
                 disabled={running || busy !== null}
               >
-                Lompat 7 hari
+                Skip 7 days
               </Button>
               {op.invoices.length > 0 && (
                 <Button
@@ -309,7 +309,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
                   busy={busy === "refresh"}
                   disabled={busy !== null}
                 >
-                  Cek pembayaran
+                  Check payments
                 </Button>
               )}
               <Button
@@ -320,7 +320,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
                   setTransfer(true);
                 }}
               >
-                Catat transfer
+                Record transfer
               </Button>
             </div>
           )}
@@ -328,9 +328,9 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
       }
     >
       <p className="ios-lede">
-        {op.clock ? `${dayDate(op.clock)} · lewat ${railName}. ` : ""}Setiap
-        hari Reeve menjalankan aturanmu yang sudah disetujui, lalu menagih hanya
-        yang diputuskan aturan itu.
+        {op.clock ? `${dayDate(op.clock)} · via ${railName}. ` : ""}Every day
+        Reeve runs your approved rules and bills only what those rules
+        decide.
       </p>
       {(error || op.error) && (
         <Banner tone="danger" onClose={() => setError(null)}>
@@ -340,11 +340,11 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
 
       {op.rulebookId !== record.id && (
         <Group
-          header="Ada aturan baru"
-          footer="Tagihan dan pembayaran sejauh ini tetap. Aturan baru berlaku mulai hari berikutnya."
+          header="New rules available"
+          footer="Invoices and payments so far stay as they are. The new rules apply from the next day."
         >
           <Row
-            title="Pindahkan ke aturan yang baru"
+            title="Switch to the new rules"
             onClick={() => guard("upgrade", () => api.upgradeOperation(op.id))}
             disabled={busy !== null || running}
           />
@@ -354,7 +354,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
       <WhatsAppQueue op={op} onChange={setOp} />
 
       {open.length > 0 && (
-        <Group header="Butuh keputusanmu">
+        <Group header="Needs your decision">
           {open.map((x) => (
             <li key={x.id} className="ios-row">
               <div
@@ -375,7 +375,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
                         guard(`keep-${x.id}`, () => api.keepCredit(op.id, x.id))
                       }
                     >
-                      Oke, sudah tahu
+                      OK, got it
                     </Button>
                   ) : (
                     <>
@@ -389,7 +389,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
                         }
                         disabled={busy !== null}
                       >
-                        Jadikan saldo
+                        Keep as credit
                       </Button>
                       <Button
                         small
@@ -398,7 +398,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
                         disabled={busy !== null || (x.needsPasskey && !hasKey)}
                         icon={x.needsPasskey ? ScanFace : undefined}
                       >
-                        Kembalikan {rupiah(x.amount)}
+                        Refund {rupiah(x.amount)}
                       </Button>
                     </>
                   )}
@@ -410,14 +410,14 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
       )}
 
       {op.invoices.length > 0 && (
-        <Group header="Tagihan">
+        <Group header="Invoices">
           {op.invoices.map((i) => {
             const [word, cls] = PAY[i.status] ?? [i.status, ""];
             return (
               <Row
                 key={i.key}
                 title={nameOf(i.tenant)}
-                subtitle={`${i.kind === "rent" ? "Sewa" : "Denda"} · ${rupiah(i.amount)}`}
+                subtitle={`${i.kind === "rent" ? "Rent" : "Late fee"} · ${rupiah(i.amount)}`}
                 trailing={
                   <span
                     style={{ display: "flex", alignItems: "center", gap: 8 }}
@@ -434,7 +434,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
                         busy={busy === `pay-${i.invoiceId}`}
                         disabled={busy !== null}
                       >
-                        Bayar (uji)
+                        Pay (test)
                       </Button>
                     )}
                     {i.payUrl && i.status === "open" ? (
@@ -443,9 +443,9 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
                         href={i.payUrl}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label="Buka halaman bayar"
+                        aria-label="Open payment page"
                       >
-                        <ExternalLink size={14} aria-hidden /> Bayar
+                        <ExternalLink size={14} aria-hidden /> Pay
                       </a>
                     ) : (
                       <span className={`ios-pill ${cls}`}>{word}</span>
@@ -459,7 +459,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
       )}
 
       {op.actions.length > 0 && (
-        <Group header="Aktivitas">
+        <Group header="Activity">
           {op.actions
             .slice(-12)
             .reverse()
@@ -470,11 +470,11 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
                 subtitle={`${dayDate(a.date)} · ${nameOf(a.tenant)}`}
                 trailing={
                   a.outcome === "blocked" ? (
-                    <span className="ios-pill ios-pill--bad">Ditahan</span>
+                    <span className="ios-pill ios-pill--bad">Blocked</span>
                   ) : a.outcome === "logged" ? (
-                    <span className="ios-pill">Dicatat</span>
+                    <span className="ios-pill">Logged</span>
                   ) : isPrepared(a.outcome) ? (
-                    <span className="ios-pill ios-pill--wait">Siap dikirim</span>
+                    <span className="ios-pill ios-pill--wait">Ready to send</span>
                   ) : undefined
                 }
               />
@@ -491,11 +491,11 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
       <Sheet
         open={transfer}
         onClose={() => setTransfer(false)}
-        title="Catat transfer bank"
+        title="Record a bank transfer"
       >
-        <Group footer="Untuk penghuni yang membayar langsung ke rekeningmu, bukan lewat halaman bayar.">
+        <Group footer="For tenants who pay straight into your bank account, not through the payment page.">
           <li className="ios-field">
-            <label htmlFor="tf-tenant">Penghuni</label>
+            <label htmlFor="tf-tenant">Tenant</label>
             <select
               id="tf-tenant"
               value={tenant}
@@ -509,7 +509,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
             </select>
           </li>
           <li className="ios-field ios-row">
-            <label htmlFor="tf-amount">Jumlah (Rp)</label>
+            <label htmlFor="tf-amount">Amount (Rp)</label>
             <input
               id="tf-amount"
               type="number"
@@ -530,7 +530,7 @@ function RentRun({ record, hasKey, onChange, back }: RunProps) {
           busy={busy === "transfer"}
           disabled={!tenant || amount < 1}
         >
-          Catat {rupiah(amount || 0)}
+          Record {rupiah(amount || 0)}
         </Button>
       </Sheet>
     </Screen>
@@ -582,7 +582,7 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
   if (!op) {
     return (
       <Screen
-        title="Jalankan"
+        title="Run"
         back={back}
         dock={
           <Button
@@ -590,7 +590,7 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
             busy={busy === "start"}
             icon={Play}
           >
-            Mulai jalankan
+            Start running
           </Button>
         }
       >
@@ -598,10 +598,10 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
           <span className="ios-hero__mark">
             <Play size={40} strokeWidth={2} aria-hidden />
           </span>
-          <h2 className="ios-hero__title">Siap jalan</h2>
+          <h2 className="ios-hero__title">Ready to run</h2>
           <p className="ios-hero__sub">
-            Setiap hari Reeve membaca datamu dan hanya mengirim yang diputuskan
-            aturanmu, lewat aplikasi yang kamu sambungkan.
+            Every day Reeve reads your data and sends only what your rules
+            decide, through the apps you connected.
           </p>
         </div>
         {error && <Banner tone="danger">{error}</Banner>}
@@ -616,7 +616,7 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
   return (
     <Screen
       title={
-        op.clock ? `Hari ke-${dayNumber(op.startDate, op.clock)}` : "Jalankan"
+        op.clock ? `Day ${dayNumber(op.startDate, op.clock)}` : "Jalankan"
       }
       back={back}
       dock={
@@ -628,13 +628,13 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
           disabled={busy !== null}
           icon={Play}
         >
-          {running ? "Aturan sedang berjalan…" : `Jalankan ${dayDate(next)}`}
+          {running ? "Rules running…" : `Run ${dayDate(next)}`}
         </Button>
       }
     >
       <p className="ios-lede">
-        {op.clock ? `Sampai ${dayDate(op.clock)}. ` : ""}Reeve hanya memakai
-        aplikasi yang disebut aturanmu.
+        {op.clock ? `Up to ${dayDate(op.clock)}. ` : ""}Reeve only uses the
+        apps your rules name.
       </p>
       {(error || op.error) && (
         <Banner tone="danger" onClose={() => setError(null)}>
@@ -645,7 +645,7 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
       <WhatsAppQueue op={op} onChange={setOp} />
 
       {open.length > 0 && (
-        <Group header="Butuh keputusanmu">
+        <Group header="Needs your decision">
           {open.map((h) => (
             <li key={h.id} className="ios-row">
               <div
@@ -666,7 +666,7 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
                       disabled={busy !== null || !hasKey}
                       icon={ScanFace}
                     >
-                      Kirim dengan Face ID
+                      Send with Face ID
                     </Button>
                   )}
                   <Button
@@ -680,8 +680,8 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
                     disabled={busy !== null}
                   >
                     {h.kind === "approval_request"
-                      ? "Jangan kirim"
-                      : "Oke, sudah tahu"}
+                      ? "Don't send"
+                      : "OK, got it"}
                   </Button>
                 </div>
               </div>
@@ -691,7 +691,7 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
       )}
 
       {op.sent.length > 0 ? (
-        <Group header="Yang sudah dikerjakan">
+        <Group header="Done so far">
           {[...op.sent].reverse().map((a, i) => (
             <Row
               key={i}
@@ -701,7 +701,7 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
                 <span
                   className={`ios-pill ${a.ok ? (a.via === "log" ? "" : a.via === "whatsapp_link" ? "ios-pill--wait" : "ios-pill--ok") : "ios-pill--bad"}`}
                 >
-                  {a.ok ? (a.via === "log" ? "Dicatat" : a.via === "whatsapp_link" ? "Siap dikirim" : "Terkirim") : "Gagal"}
+                  {a.ok ? (a.via === "log" ? "Logged" : a.via === "whatsapp_link" ? "Ready to send" : "Sent") : "Failed"}
                 </span>
               }
             />
@@ -711,7 +711,7 @@ function GenericRun({ record, hasKey, onChange, back }: RunProps) {
         op.clock &&
         open.length === 0 && (
           <p className="ios-empty">
-            Belum ada yang perlu dikerjakan di hari-hari ini.
+            Nothing to do on these days yet.
           </p>
         )
       )}

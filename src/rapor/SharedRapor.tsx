@@ -1,4 +1,4 @@
-// A Rapor Usaha the owner shared (?view=rapor&share=<token>): metrics only, no decision text and no
+// A Business Report (Rapor Usaha) the owner shared (?view=rapor&share=<token>): metrics only, no decision text and no
 // tenant names. The page recomputes the ledger hashes and the anchor Merkle roots in the browser,
 // so the reader does not have to trust Reeve's server. Public; the owner can revoke the link.
 import { useEffect, useState } from "react";
@@ -6,6 +6,7 @@ import "../explain/explain.css";
 import "./rapor.css";
 import { type BundleCheck, type LedgerEntry, verifyBundle } from "./verify";
 
+/** English by default; the Indonesian wording stays one tap away. */
 type Lang = "id" | "en";
 
 interface Shared {
@@ -47,17 +48,18 @@ const T = {
 } as const;
 
 const tr = (p: readonly [string, string], l: Lang) => p[l === "id" ? 0 : 1];
-const rp = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
+const loc = (l: Lang) => (l === "id" ? "id-ID" : "en-GB");
+const rp = (n: number, l: Lang) => `Rp${n.toLocaleString(loc(l))}`;
 const n = (v: unknown) => (typeof v === "number" ? v : 0);
 const cnt = (v: unknown) => (v && typeof v === "object" ? (v as { count: number }).count : n(v));
 const amt = (v: unknown) => (v && typeof v === "object" ? (v as { amount_idr: number }).amount_idr : 0);
 const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
 
-const USAHA: [string, [string, string], (v: unknown) => string][] = [
-  ["fees", ["Denda telat", "Late fees"], (v) => `${cnt(v)} · ${rp(amt(v))}`],
+const USAHA: [string, [string, string], (v: unknown, l: Lang) => string][] = [
+  ["fees", ["Denda telat", "Late fees"], (v, l) => `${cnt(v)} · ${rp(amt(v), l)}`],
   ["exceptions_honoured", ["Izin pemilik dihormati", "Owner exceptions honoured"], (v) => String(n(v))],
   ["reminders", ["Pengingat bayar", "Payment reminders"], (v) => String(n(v))],
-  ["deposits", ["Deposit ditagih", "Deposits billed"], (v) => `${cnt(v)} · ${rp(amt(v))}`],
+  ["deposits", ["Deposit ditagih", "Deposits billed"], (v, l) => `${cnt(v)} · ${rp(amt(v), l)}`],
   ["rooms_filled", ["Kamar terisi", "Rooms filled"], (v) => String(n(v))],
   ["replies_auto", ["Balasan otomatis", "Automatic replies"], (v) => String(n(v))],
   ["escalations", ["Diteruskan ke pemilik", "Sent to the owner"], (v) => String(n(v))],
@@ -76,7 +78,7 @@ const BACKED: [string, string, [string, string]][] = [
 export function SharedRaporPage() {
   const params = new URLSearchParams(window.location.search);
   const token = params.get("share") ?? "";
-  const [lang, setLang] = useState<Lang>(params.get("lang") === "en" ? "en" : "id");
+  const [lang, setLang] = useState<Lang>(params.get("lang") === "id" ? "id" : "en");
   const [data, setData] = useState<Shared | null>(null);
   const [gone, setGone] = useState(false);
   const [check, setCheck] = useState<BundleCheck | null>(null);
@@ -97,7 +99,7 @@ export function SharedRaporPage() {
     <div className="jejak rapor">
       <header className="jejak-head">
         <span className="jejak-brand">Reeve</span>
-        <button type="button" className="jejak-lang" onClick={() => setLang(lang === "id" ? "en" : "id")} aria-label="Bahasa / Language">
+        <button type="button" className="jejak-lang" onClick={() => setLang(lang === "id" ? "en" : "id")} aria-label="Language">
           {lang === "id" ? "EN" : "ID"}
         </button>
       </header>
@@ -108,14 +110,14 @@ export function SharedRaporPage() {
           <>
             <p className="jejak-sub">
               {tr(T.shared, lang)}
-              {data.share.label ? ` · ${data.share.label}` : ""} · {new Date(data.share.created_at).toLocaleDateString("id-ID", { dateStyle: "medium" })}. {tr(T.only, lang)}
+              {data.share.label ? ` · ${data.share.label}` : ""} · {new Date(data.share.created_at).toLocaleDateString(loc(lang), { dateStyle: "medium" })}. {tr(T.only, lang)}
             </p>
 
             <h2>{tr(T.usaha, lang)}</h2>
             <ul className="rp-grid">
               {USAHA.map(([k, label, fmt]) => (
                 <li key={k}>
-                  <span className="rp-num">{fmt(r.usaha[k])}</span>
+                  <span className="rp-num">{fmt(r.usaha[k], lang)}</span>
                   <span className="rp-label">{tr(label, lang)}</span>
                 </li>
               ))}
@@ -136,8 +138,8 @@ export function SharedRaporPage() {
                 <span className="rp-label">{lang === "id" ? "Panggilan AI" : "AI calls"}</span>
               </li>
               <li>
-                <span className="rp-num">{(r.tokens.llm_input + r.tokens.llm_output).toLocaleString("id-ID")}</span>
-                <span className="rp-label">Token</span>
+                <span className="rp-num">{(r.tokens.llm_input + r.tokens.llm_output).toLocaleString(loc(lang))}</span>
+                <span className="rp-label">Tokens</span>
               </li>
               {r.savings && r.savings.ratio ? (
                 <li>

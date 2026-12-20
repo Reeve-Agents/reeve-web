@@ -31,10 +31,10 @@ export function summaryOf(r: JobResults) {
 }
 
 const STAGES = [
-  "Menulis program dari aturanmu",
-  "Menjalankan di sandbox terpisah",
-  "Auditor mencoba merusaknya",
-  "Mencatat hasil sebagai bukti",
+  "Writing a program from your rules",
+  "Running it in a separate sandbox",
+  "The Auditor tries to break it",
+  "Recording the result as proof",
 ];
 
 function stageOf(log: { line: string }[], status: string): number {
@@ -46,7 +46,7 @@ function stageOf(log: { line: string }[], status: string): number {
   return 0;
 }
 
-// ── Uji coba ──
+// ── Test ──
 
 export function TestScreen({ s, go, back }: ScreenProps) {
   const [detail, setDetail] = useState(false);
@@ -56,14 +56,14 @@ export function TestScreen({ s, go, back }: ScreenProps) {
   if (!s.record) {
     return (
       <Screen
-        title="Uji coba"
+        title="Test"
         back={back}
         dock={
-          <Button onClick={() => go("tell")}>Ceritakan bisnismu dulu</Button>
+          <Button onClick={() => go("tell")}>Describe your business first</Button>
         }
       >
         <p className="ios-lede">
-          Uji coba dimulai setelah Reeve punya aturanmu.
+          The test starts once Reeve has your rules.
         </p>
       </Screen>
     );
@@ -80,8 +80,8 @@ export function TestScreen({ s, go, back }: ScreenProps) {
     hero = {
       mark: "wait",
       icon: FlaskConical,
-      title: "Coba dulu di bulan latihan",
-      sub: "Reeve menjalankan aturanmu pada satu bulan contoh. Lalu Auditor yang terpisah mencoba merusaknya, sebelum kamu menyetujui apa pun.",
+      title: "Try it on a practice month first",
+      sub: "Reeve runs your rules on one sample month. Then a separate Auditor tries to break them, before you approve anything.",
     };
     dock = (
       <Button
@@ -90,27 +90,27 @@ export function TestScreen({ s, go, back }: ScreenProps) {
         disabled={s.record.issues.length > 0}
         icon={Play}
       >
-        Mulai uji coba
+        Start the test
       </Button>
     );
   } else if (s.testing) {
     hero = {
       mark: "wait",
       icon: LoaderCircle,
-      title: "Sedang diuji…",
-      sub: "Biasanya kurang dari satu menit. Kamu boleh menutup layar ini.",
+      title: "Testing…",
+      sub: "Usually under a minute. You can close this screen.",
     };
     dock = undefined;
   } else if (run.status === "error") {
     hero = {
       mark: "bad",
       icon: CircleX,
-      title: "Uji coba gagal berjalan",
-      sub: "Ini masalah teknis, bukan aturanmu. Coba lagi sebentar lagi.",
+      title: "The test could not run",
+      sub: "This is a technical problem, not your rules. Try again in a moment.",
     };
     dock = (
       <Button onClick={() => void s.test()} busy={s.busy === "test"}>
-        Coba lagi
+        Try again
       </Button>
     );
   } else if (s.passed && results) {
@@ -118,31 +118,31 @@ export function TestScreen({ s, go, back }: ScreenProps) {
     hero = {
       mark: "ok",
       icon: CircleCheck,
-      title: `Lulus ${passed} dari ${total} pemeriksaan`,
-      sub: `Auditor sengaja menanam ${results.mutation.total} kesalahan ke programnya, dan semuanya ketahuan. Aturanmu aman untuk disetujui.`,
+      title: `Passed ${passed} of ${total} checks`,
+      sub: `The Auditor planted ${results.mutation.total} defects in the program on purpose, and every one was caught. Your rules are safe to approve.`,
     };
     dock = (
       <Button onClick={() => go("approve")} icon={ScanFace}>
-        Lanjut: Setujui
+        Next: Approve
       </Button>
     );
   } else {
     hero = {
       mark: "bad",
       icon: TriangleAlert,
-      title: "Belum lulus",
-      sub: "Auditor menemukan hal yang tidak sesuai ceritamu. Ubah aturannya, lalu uji lagi.",
+      title: "Not passed yet",
+      sub: "The Auditor found something that does not match your description. Change the rules, then test again.",
     };
     dock = (
       <Button onClick={() => go("rules")} icon={TriangleAlert}>
-        Ubah aturannya
+        Change the rules
       </Button>
     );
   }
   const Icon = hero.icon;
   const stage = run ? stageOf(run.log, run.status) : 0;
   const allFindings = run?.verdict?.findings ?? [];
-  // On a pass the Auditor's notes are technical; they stay in "Lihat detail".
+  // On a pass the Auditor's notes are technical; they stay in "See details".
   const findings = s.passed
     ? []
     : allFindings.filter((f) => f.severity !== "info");
@@ -153,7 +153,7 @@ export function TestScreen({ s, go, back }: ScreenProps) {
 
   return (
     <Screen
-      title="Uji coba"
+      title="Test"
       back={back}
       trailing={
         run && (
@@ -162,7 +162,7 @@ export function TestScreen({ s, go, back }: ScreenProps) {
             className="ios-btn ios-btn--plain"
             onClick={() => setDetail(true)}
           >
-            Lihat detail
+            See details
           </button>
         )
       }
@@ -196,7 +196,7 @@ export function TestScreen({ s, go, back }: ScreenProps) {
       {run?.error && <Banner tone="danger">{run.error}</Banner>}
 
       {(s.testing || !run) && (
-        <Group header={run ? "Langkahnya" : "Yang akan terjadi"}>
+        <Group header={run ? "Steps" : "What will happen"}>
           {STAGES.map((label, i) => (
             <Row
               key={label}
@@ -207,10 +207,10 @@ export function TestScreen({ s, go, back }: ScreenProps) {
                     className="ios-check"
                     size={20}
                     strokeWidth={2.6}
-                    aria-label="selesai"
+                    aria-label="done"
                   />
                 ) : i === stage ? (
-                  <span className="ios-pill ios-pill--wait">Berjalan</span>
+                  <span className="ios-pill ios-pill--wait">Running</span>
                 ) : undefined
               }
             />
@@ -219,7 +219,7 @@ export function TestScreen({ s, go, back }: ScreenProps) {
       )}
 
       {findings.length > 0 && (
-        <Group header="Yang ditemukan Auditor">
+        <Group header="What the Auditor found">
           {findings.map((f, i) => (
             <Row
               key={i}
@@ -227,7 +227,7 @@ export function TestScreen({ s, go, back }: ScreenProps) {
               tone={f.severity === "blocker" ? "danger" : "plain"}
               title={f.message}
               subtitle={
-                f.severity === "blocker" ? "Harus diperbaiki" : "Catatan"
+                f.severity === "blocker" ? "Must be fixed" : "Note"
               }
             />
           ))}
@@ -237,15 +237,15 @@ export function TestScreen({ s, go, back }: ScreenProps) {
       {results && !s.testing && (
         <>
           <Group
-            header="Hasil bulan latihan"
-            footer="Angka dari bulan contoh, bukan janji untuk bulan sungguhan."
+            header="Practice month results"
+            footer="Numbers from a sample month, not a promise for a real month."
           >
             {monthWords(results.simulation.summary).map((m) => (
               <Row key={m.label} title={m.label} value={m.value} />
             ))}
           </Group>
           {events.length > 0 && (
-            <Group header="Contoh yang dikerjakan Reeve">
+            <Group header="Examples of what Reeve did">
               {events.slice(0, 8).map((e, i) => (
                 <Row
                   key={i}
@@ -261,30 +261,30 @@ export function TestScreen({ s, go, back }: ScreenProps) {
       <Sheet
         open={detail}
         onClose={() => setDetail(false)}
-        title="Detail uji coba"
+        title="Test details"
       >
         {results && (
-          <Group header="Pemeriksaan">
+          <Group header="Checks">
             <Row
-              title="Tes dari Builder"
+              title="Builder tests"
               value={`${results.builder_tests.ran - results.builder_tests.failed}/${results.builder_tests.ran}`}
             />
             <Row
-              title="Spesifikasi Auditor"
+              title="Auditor spec"
               value={`${results.audit_spec.ran - results.audit_spec.failed}/${results.audit_spec.ran}`}
             />
             <Row
-              title="Kesalahan tertanam yang ketahuan"
+              title="Planted defects caught"
               value={`${results.mutation.killed}/${results.mutation.total}`}
             />
             <Row
-              title="Batasan dilanggar"
+              title="Limits broken"
               value={String(results.constraints.violations.length)}
             />
           </Group>
         )}
         {allFindings.length > 0 && (
-          <Group header="Catatan Auditor">
+          <Group header="Auditor notes">
             {allFindings.map((f, i) => (
               <Row
                 key={i}
@@ -296,7 +296,7 @@ export function TestScreen({ s, go, back }: ScreenProps) {
         )}
         {run && (
           <Group header="Sandbox">
-            <Row title="Tempat jalan" value={run.backend ?? "-"} />
+            <Row title="Ran on" value={run.backend ?? "-"} />
             {run.sandboxId && (
               <Row
                 title="Sandbox"
@@ -305,7 +305,7 @@ export function TestScreen({ s, go, back }: ScreenProps) {
             )}
             {run.receipt && (
               <Row
-                title="Tanda terima"
+                title="Receipt"
                 subtitle={
                   <span className="ios-mono">{run.receipt.receipt_hash}</span>
                 }
@@ -316,7 +316,7 @@ export function TestScreen({ s, go, back }: ScreenProps) {
         {run?.rulesPy && (
           <div>
             <h2 className="ios-group__header">
-              Program yang ditulis Builder (rules.py)
+              Program written by the Builder (rules.py)
             </h2>
             <pre className="ios-code">{run.rulesPy}</pre>
           </div>
@@ -338,7 +338,7 @@ export function TestScreen({ s, go, back }: ScreenProps) {
   );
 }
 
-// ── Setujui: a Face ID sheet ──
+// ── Approve: a Face ID sheet ──
 
 export function ApproveScreen({ s, go, back }: ScreenProps) {
   const [sheet, setSheet] = useState(false);
@@ -348,12 +348,12 @@ export function ApproveScreen({ s, go, back }: ScreenProps) {
   if (s.approved && s.record) {
     return (
       <Screen
-        title="Setujui"
+        title="Approve"
         back={back}
         dock={
           s.runnable ? (
             <Button onClick={() => go("run")} icon={Play}>
-              Lanjut: Jalankan
+              Next: Run
             </Button>
           ) : undefined
         }
@@ -362,20 +362,20 @@ export function ApproveScreen({ s, go, back }: ScreenProps) {
           <span className="ios-hero__mark">
             <CircleCheck size={40} strokeWidth={2} aria-hidden />
           </span>
-          <h2 className="ios-hero__title">Sudah kamu setujui</h2>
+          <h2 className="ios-hero__title">You approved this</h2>
           <p className="ios-hero__sub">
-            Reeve hanya menjalankan aturan ini. Perubahan apa pun butuh
-            persetujuanmu lagi.
+            Reeve runs only these rules. Any change needs your approval
+            again.
           </p>
         </div>
         <Group>
           <Row
-            title="Disetujui"
+            title="Approved"
             value={s.record.approval ? longDate(s.record.approval.at) : "-"}
           />
           {s.record.approval && (
             <Row
-              title="Tercatat di bukti"
+              title="Recorded in proof"
               value={`#${s.record.approval.ledgerSeq}`}
               onClick={() => go("proof")}
             />
@@ -389,18 +389,18 @@ export function ApproveScreen({ s, go, back }: ScreenProps) {
   if (!s.passed || !s.record || !s.run?.results) {
     return (
       <Screen
-        title="Setujui"
+        title="Approve"
         back={back}
-        dock={<Button onClick={() => go("test")}>Ke uji coba</Button>}
+        dock={<Button onClick={() => go("test")}>Go to Test</Button>}
       >
         <div className="ios-hero">
           <span className="ios-hero__mark ios-hero__mark--wait">
             <ScanFace size={40} strokeWidth={2} aria-hidden />
           </span>
-          <h2 className="ios-hero__title">Uji coba dulu</h2>
+          <h2 className="ios-hero__title">Test first</h2>
           <p className="ios-hero__sub">
-            Tombol setuju muncul setelah aturanmu lulus uji coba. Begitu Reeve
-            menjaga bisnismu.
+            The approve button appears after your rules pass the test. That is how
+            Reeve protects your business.
           </p>
         </div>
       </Screen>
@@ -411,38 +411,38 @@ export function ApproveScreen({ s, go, back }: ScreenProps) {
   const nevers = rules.filter((r) => r.kind === "never").length;
   return (
     <Screen
-      title="Setujui"
+      title="Approve"
       back={back}
       dock={
         <Button onClick={() => setSheet(true)} icon={ScanFace}>
-          Setujui dengan Face ID
+          Approve with Face ID
         </Button>
       }
     >
       <p className="ios-lede">
-        Periksa sekali lagi. Setelah kamu setujui, Reeve mulai bekerja dengan
-        aturan ini.
+        Check once more. After you approve, Reeve starts working with
+        these rules.
       </p>
-      <Group header="Yang kamu setujui">
+      <Group header="What you are approving">
         <Row
           icon={ShieldCheck}
           tone="violet"
-          title={`${rules.length} aturan`}
-          subtitle={nevers ? `Termasuk ${nevers} batasan` : undefined}
+          title={`${rules.length} rules`}
+          subtitle={nevers ? `Including ${nevers} limits` : undefined}
           onClick={() => go("rules")}
         />
         <Row
           icon={FlaskConical}
           tone="teal"
-          title={`Lulus ${passed} dari ${total} pemeriksaan`}
-          subtitle="Uji coba bulan latihan"
+          title={`Passed ${passed} of ${total} checks`}
+          subtitle="Practice month test"
           onClick={() => go("test")}
         />
       </Group>
-      <Group footer="Persetujuan memakai kunci perangkatmu (passkey). Reeve tidak pernah melihat sidik jari atau wajahmu.">
+      <Group footer="Approval uses your device key (passkey). Reeve never sees your fingerprint or face.">
         <Row
-          title="Perangkat ini"
-          value={hasKey ? "Terdaftar" : "Belum terdaftar"}
+          title="This device"
+          value={hasKey ? "Registered" : "Not registered"}
         />
       </Group>
       <CostPanel rulebookId={s.record.id} />
@@ -450,7 +450,7 @@ export function ApproveScreen({ s, go, back }: ScreenProps) {
       <Sheet
         open={sheet}
         onClose={() => setSheet(false)}
-        title="Setujui aturan"
+        title="Approve rules"
       >
         <div className="ios-faceid">
           <span
@@ -461,8 +461,8 @@ export function ApproveScreen({ s, go, back }: ScreenProps) {
           <h3 className="ios-hero__title">{businessName(s)}</h3>
           <p className="ios-hero__sub">
             {hasKey
-              ? "Konfirmasi dengan Face ID, Touch ID atau kunci layar perangkatmu."
-              : "Daftarkan perangkat ini sekali dulu, lalu setujui dengan Face ID, Touch ID atau kunci layar."}
+              ? "Confirm with Face ID, Touch ID or your device screen lock."
+              : "Register this device once, then approve with Face ID, Touch ID or your screen lock."}
           </p>
         </div>
         {s.error && <Banner tone="danger">{s.error}</Banner>}
@@ -471,7 +471,7 @@ export function ApproveScreen({ s, go, back }: ScreenProps) {
             onClick={() => void s.registerPasskey()}
             busy={s.busy === "passkey"}
           >
-            Daftarkan perangkat ini
+            Register this device
           </Button>
         ) : (
           <Button
@@ -479,7 +479,7 @@ export function ApproveScreen({ s, go, back }: ScreenProps) {
             busy={s.busy === "approve"}
             icon={ScanFace}
           >
-            {s.busy === "approve" ? "Menunggu perangkatmu…" : "Setujui"}
+            {s.busy === "approve" ? "Waiting for your device…" : "Approve"}
           </Button>
         )}
       </Sheet>
@@ -487,22 +487,22 @@ export function ApproveScreen({ s, go, back }: ScreenProps) {
   );
 }
 
-// ── Bukti: Wallet-style activity of the hash-chained ledger ──
+// ── Proof: Wallet-style activity of the hash-chained ledger ──
 
 const KIND: Record<string, string> = {
-  receipt: "Uji coba",
-  approval: "Persetujuan",
-  operation: "Hari berjalan",
-  anchor: "Disegel di blockchain",
+  receipt: "Test",
+  approval: "Approval",
+  operation: "Day run",
+  anchor: "Sealed on a blockchain",
 };
 type Entry = LedgerView["entries"][number];
 const CHAIN: Record<string, string> = {
-  "monad-testnet": "Monad (jaringan uji)",
-  "base-sepolia": "Base Sepolia (jaringan uji)",
+  "monad-testnet": "Monad (testnet)",
+  "base-sepolia": "Base Sepolia (testnet)",
 };
 const kindWord = (e: Entry) =>
   e.kind === "anchor" && !e.tx
-    ? "Disegel di catatan lokal"
+    ? "Sealed in the local record"
     : (KIND[e.kind] ?? e.kind);
 
 export function ProofScreen({ s, back }: ScreenProps) {
@@ -556,12 +556,12 @@ export function ProofScreen({ s, back }: ScreenProps) {
 
   return (
     <Screen
-      title="Bukti"
+      title="Proof"
       back={back}
       dock={
         anchor?.configured && receiptsSince > 0 ? (
           <Button onClick={seal} busy={busy === "seal"} icon={Landmark}>
-            Segel {receiptsSince} catatan baru
+            Seal {receiptsSince} new entries
           </Button>
         ) : undefined
       }
@@ -574,14 +574,14 @@ export function ProofScreen({ s, back }: ScreenProps) {
         </span>
         <h2 className="ios-hero__title">
           {!entries.length
-            ? "Belum ada catatan"
+            ? "No entries yet"
             : s.ledger?.intact
-              ? "Semua catatan utuh"
-              : "Ada catatan yang berubah"}
+              ? "All entries intact"
+              : "Some entries changed"}
         </h2>
         <p className="ios-hero__sub">
-          Setiap uji coba, persetujuan dan hari berjalan dicatat berantai.
-          Mengubah satu catatan akan merusak semua catatan sesudahnya.
+          Every test, approval and day run is recorded in a chain.
+          Changing one entry breaks every entry after it.
         </p>
       </div>
       {error && (
@@ -592,11 +592,11 @@ export function ProofScreen({ s, back }: ScreenProps) {
 
       {last && (
         <Group
-          header="Segel terakhir"
+          header="Latest seal"
           footer={
             last.tx
-              ? "Sidik jari semua catatan diterbitkan di blockchain uji coba, jadi siapa pun bisa memeriksanya. Ini hanya bukti, bukan pembayaran."
-              : "Segel ini hanya di catatan Reeve. Segel berikutnya diterbitkan di blockchain uji coba bila servernya sudah diatur."
+              ? "A fingerprint of every entry is published on a test blockchain, so anyone can check it. This is proof only, not a payment."
+              : "This seal is only in Reeve's record. The next seal is published on a test blockchain once the server is set up."
           }
         >
           <Row
@@ -604,23 +604,23 @@ export function ProofScreen({ s, back }: ScreenProps) {
             tone="blue"
             title={
               last.tx
-                ? `Disegel di ${CHAIN[String(last.anchor)] ?? String(last.anchor)}`
-                : "Disegel di catatan lokal"
+                ? `Sealed on ${CHAIN[String(last.anchor)] ?? String(last.anchor)}`
+                : "Sealed in the local record"
             }
-            subtitle={`${String(last.leaves ?? "")} catatan · ${longDate(last.at)}`}
+            subtitle={`${String(last.leaves ?? "")} entries · ${longDate(last.at)}`}
             onClick={() => setOpen(last)}
           />
         </Group>
       )}
       {!last && anchor && !anchor.configured && entries.length > 0 && (
         <Banner tone="info">
-          Segel blockchain belum diatur di server ini. Catatan tetap berantai
-          dan bisa diperiksa.
+          Blockchain sealing is not set up on this server. Entries are still
+          chained and can be checked.
         </Banner>
       )}
 
       {entries.length > 0 && (
-        <Group header="Catatan">
+        <Group header="Entries">
           {entries.map((e) => (
             <Row
               key={e.seq}
@@ -649,7 +649,7 @@ export function ProofScreen({ s, back }: ScreenProps) {
                 onClick={() => void verify(open.seq)}
                 busy={busy === "verify"}
               >
-                Periksa ke blockchain
+                Check on the blockchain
               </Button>
               {typeof open.explorer === "string" && (
                 <a
@@ -659,34 +659,34 @@ export function ProofScreen({ s, back }: ScreenProps) {
                   rel="noreferrer"
                 >
                   <ExternalLink size={18} aria-hidden />{" "}
-                  <span>Buka penjelajah</span>
+                  <span>Open explorer</span>
                 </a>
               )}
             </div>
             {check && (
               <Group>
                 <Row
-                  title="Catatan di Reeve cocok"
+                  title="Reeve's record matches"
                   trailing={
                     <span
                       className={`ios-pill ${check.local ? "ios-pill--ok" : "ios-pill--bad"}`}
                     >
-                      {check.local ? "Cocok" : "Tidak cocok"}
+                      {check.local ? "Match" : "No match"}
                     </span>
                   }
                 />
                 <Row
-                  title="Blockchain memuat segel ini"
+                  title="The blockchain holds this seal"
                   subtitle={check.onChain?.reason ?? check.reason}
                   trailing={
                     <span
                       className={`ios-pill ${check.onChain?.ok ? "ios-pill--ok" : "ios-pill--bad"}`}
                     >
                       {check.onChain === null
-                        ? "Lokal saja"
+                        ? "Local only"
                         : check.onChain.ok
-                          ? "Cocok"
-                          : "Tidak cocok"}
+                          ? "Match"
+                          : "No match"}
                     </span>
                   }
                 />
