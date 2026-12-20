@@ -33,9 +33,9 @@ async function firstSheet(file: File, format: "csv" | "txt"): Promise<string> {
   const XLSX = await import("xlsx");
   const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
   const name = wb.SheetNames[0];
-  if (!name) throw new Error("File Excel ini kosong.");
+  if (!name) throw new Error("This Excel file is empty.");
   const sheet = wb.Sheets[name];
-  if (!sheet) throw new Error("File Excel ini kosong.");
+  if (!sheet) throw new Error("This Excel file is empty.");
   return format === "csv" ? XLSX.utils.sheet_to_csv(sheet) : XLSX.utils.sheet_to_txt(sheet);
 }
 
@@ -46,9 +46,9 @@ export async function sopTextFromFile(file: File): Promise<string> {
   if (e === "pdf") text = await pdfText(file);
   else if (e === "xlsx" || e === "xls") text = await firstSheet(file, "txt");
   else if (e === "csv" || e === "txt") text = await file.text();
-  else throw new Error("Format belum didukung. Pakai PDF, Excel, atau CSV.");
+  else throw new Error("Unsupported format. Use PDF, Excel, or CSV.");
   text = text.trim();
-  if (!text) throw new Error("Tidak ada teks yang bisa dibaca dari file ini. Kalau PDF hasil scan, ketik atau rekam saja.");
+  if (!text) throw new Error("No readable text was found. If this is a scanned PDF, type or dictate the text.");
   return text;
 }
 
@@ -58,5 +58,5 @@ export async function csvFromFile(file: File): Promise<{ name: string; csv: stri
   const name = file.name.replace(/\.(csv|xlsx|xls)$/i, "");
   if (e === "xlsx" || e === "xls") return { name, csv: await firstSheet(file, "csv") };
   if (e === "csv") return { name, csv: await file.text() };
-  throw new Error("Data harus berupa CSV atau Excel.");
+  throw new Error("Data must be a CSV or Excel file.");
 }

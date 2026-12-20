@@ -19,11 +19,11 @@ const ctor = (): Ctor | undefined => {
 };
 
 const MESSAGES: Record<string, string> = {
-  "not-allowed": "Izin mikrofon ditolak. Aktifkan di pengaturan browser.",
-  "service-not-allowed": "Izin mikrofon ditolak. Aktifkan di pengaturan browser.",
-  "no-speech": "Suara tidak terdengar. Coba lagi.",
-  "audio-capture": "Mikrofon tidak ditemukan.",
-  network: "Pengenalan suara butuh internet.",
+  "not-allowed": "Microphone access was denied. Enable it in your browser settings.",
+  "service-not-allowed": "Microphone access was denied. Enable it in your browser settings.",
+  "no-speech": "No speech was heard. Try again.",
+  "audio-capture": "No microphone found.",
+  network: "Speech recognition needs an internet connection.",
 };
 
 /**
@@ -63,7 +63,7 @@ export function useVoice(onText: (text: string) => void) {
         onText(`${prefix}${finalText}${interim}`.replace(/\s+/g, " ").trimStart());
       };
       r.onerror = (e) => {
-        if (e.error !== "aborted") setError(MESSAGES[e.error] ?? "Suara tidak bisa dikenali.");
+        if (e.error !== "aborted") setError(MESSAGES[e.error] ?? "Speech could not be recognised.");
       };
       r.onend = () => {
         setListening(false);
@@ -74,7 +74,7 @@ export function useVoice(onText: (text: string) => void) {
         r.start();
         setListening(true);
       } catch {
-        setError("Mikrofon sedang dipakai.");
+        setError("The microphone is in use.");
       }
     },
     [onText],

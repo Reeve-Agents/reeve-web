@@ -56,13 +56,13 @@ export function SignIn(props: { emailLogin: boolean; onSignedIn: () => void }) {
         <Screen
           title={
             <>
-              Masuk ke Reeve, <em>tanpa kata sandi.</em>
+              Sign in to Reeve, <em>without a password.</em>
             </>
           }
         >
-          <p className="ios-lede">Pakai passkey: Face ID, sidik jari, atau PIN HP kamu. Passkey yang sama dipakai untuk menyetujui aturan dan pembayaran.</p>
+          <p className="ios-lede">Use a passkey: Face ID, fingerprint, or your phone PIN. The same passkey approves rules and payments.</p>
 
-          {busy === "link" && <Banner tone="info">Membuka akun dari link email…</Banner>}
+          {busy === "link" && <Banner tone="info">Opening your account from the email link…</Banner>}
           {error && (
             <Banner tone="danger" onClose={() => setError(null)}>
               {error}
@@ -71,20 +71,20 @@ export function SignIn(props: { emailLogin: boolean; onSignedIn: () => void }) {
 
           <div className="auth__actions">
             <Button icon={ScanFace} busy={busy === "passkey"} disabled={busy !== null} onClick={() => void run("passkey", auth.signInWithPasskey)}>
-              Masuk
+              Sign in
             </Button>
             <Button kind="tinted" icon={UserPlus} disabled={busy !== null} onClick={() => setCreating(true)}>
-              Mulai Gratis
+              Start free
             </Button>
           </div>
 
           {props.emailLogin && (
-            <Group header="Atau lewat email" footer="Kami kirim link masuk sekali pakai. Cocok kalau HP-mu hilang atau perangkat ini belum punya passkey.">
+            <Group header="Or use email" footer="We will send a one-time sign-in link. Use it if your phone is lost or this device has no passkey.">
               {sentTo ? (
                 <li className="auth__sent">
                   <MailCheck size={22} strokeWidth={2.2} aria-hidden />
                   <span>
-                    Link masuk sudah dikirim ke <b>{sentTo}</b>. Buka emailnya di perangkat ini.
+                    A sign-in link was sent to <b>{sentTo}</b>. Open the email on this device.
                   </span>
                 </li>
               ) : (
@@ -106,22 +106,22 @@ export function SignIn(props: { emailLogin: boolean; onSignedIn: () => void }) {
           )}
           {props.emailLogin && !sentTo && (
             <Button kind="plain" icon={Mail} busy={busy === "email"} disabled={busy !== null || !email.includes("@")} onClick={() => void sendLink()}>
-              Kirim link masuk
+              Send sign-in link
             </Button>
           )}
           {sentTo && (
             <Button kind="plain" onClick={() => setSentTo(null)}>
-              Pakai email lain
+              Use a different email
             </Button>
           )}
         </Screen>
       </div>
 
-      <Sheet open={creating} onClose={() => setCreating(false)} title="Buat akun baru">
-        <p className="auth__sheet-lede">Perangkat ini akan membuat passkey untuk akun Reeve kamu. Tidak ada kata sandi yang perlu diingat.</p>
-        <Group footer="Boleh dikosongkan. Bisa diubah nanti.">
+      <Sheet open={creating} onClose={() => setCreating(false)} title="Create an account">
+        <p className="auth__sheet-lede">This device will create a passkey for your Reeve account. There is no password to remember.</p>
+        <Group footer="Optional. You can change this later.">
           <li className="ios-field">
-            <label htmlFor="auth-name">Nama usaha</label>
+            <label htmlFor="auth-name">Business name</label>
             <input id="auth-name" autoComplete="organization" placeholder="Bimbel Cerdas" value={name} onChange={(e) => setName(e.target.value)} />
           </li>
         </Group>
@@ -136,7 +136,7 @@ export function SignIn(props: { emailLogin: boolean; onSignedIn: () => void }) {
             })
           }
         >
-          Buat passkey
+          Create passkey
         </Button>
       </Sheet>
     </div>

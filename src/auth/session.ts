@@ -26,9 +26,9 @@ async function post<T>(path: string, body?: unknown): Promise<T> {
 /** Turns the browser's own passkey errors into everyday words. */
 function plain(err: unknown): Error {
   const e = err instanceof Error ? err : new Error(String(err));
-  if (e.name === "NotAllowedError" || e.name === "AbortError") return new Error("Dibatalkan. Coba lagi kapan saja.");
-  if (e.name === "InvalidStateError") return new Error("Perangkat ini sudah punya passkey untuk akun ini.");
-  if (e.name === "NotSupportedError") return new Error("Perangkat ini belum mendukung passkey. Pakai link email.");
+  if (e.name === "NotAllowedError" || e.name === "AbortError") return new Error("Cancelled. Try again whenever you are ready.");
+  if (e.name === "InvalidStateError") return new Error("This device already has a passkey for this account.");
+  if (e.name === "NotSupportedError") return new Error("This device does not support passkeys. Use an email link.");
   return e;
 }
 
