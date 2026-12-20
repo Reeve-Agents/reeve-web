@@ -9,11 +9,11 @@ import { Banner, Button, Group } from "./ui";
  */
 
 const KIND: Record<PreparedMessage["kind"], string> = {
-  bill: "Tagihan",
-  late_fee: "Denda",
-  reminder: "Pengingat",
-  notice: "Surat peringatan",
-  purchase_order: "Pesanan barang",
+  bill: "Bill",
+  late_fee: "Late fee",
+  reminder: "Reminder",
+  notice: "Warning notice",
+  purchase_order: "Purchase order",
 };
 
 /** A purchase order names a supplier and an item; the rest name a person and a room. */
@@ -47,8 +47,8 @@ export function WhatsAppQueue<T extends RentOperation | GenericOperation>({ op, 
     <>
       {waiting.length > 0 && (
         <Group
-          header="Siap dikirim lewat WhatsApp"
-          footer="Reeve tidak mengirim apa pun lewat WhatsApp. Buka WhatsApp, tekan kirim sendiri, lalu tandai terkirim."
+          header="Ready to send via WhatsApp"
+          footer="Reeve does not send WhatsApp messages. Open WhatsApp, send the message yourself, then mark it as sent."
         >
           {waiting.map((m) => (
             <li key={m.id} className="ios-row">
@@ -63,10 +63,10 @@ export function WhatsAppQueue<T extends RentOperation | GenericOperation>({ op, 
                 <div className="ios-btn-row">
                   <a className="ios-btn ios-btn--filled ios-btn--small" href={m.url} target="_blank" rel="noopener noreferrer">
                     <MessageCircle size={16} strokeWidth={2.3} aria-hidden />
-                    <span>Buka WhatsApp</span>
+                    <span>Open WhatsApp</span>
                   </a>
                   <Button kind="tinted" small onClick={() => void mark(m)} busy={busy === m.id} disabled={busy !== null}>
-                    Tandai terkirim
+                    Mark as sent
                   </Button>
                 </div>
               </div>
@@ -80,7 +80,7 @@ export function WhatsAppQueue<T extends RentOperation | GenericOperation>({ op, 
         </Banner>
       )}
       {done.length > 0 && (
-        <Group header="Sudah kamu tandai terkirim" footer="Reeve tidak bisa melihat WhatsApp: ini catatan dari kamu.">
+        <Group header="Marked as sent" footer="Reeve cannot see WhatsApp; this is your own record.">
           {done.map((m) => (
             <li key={m.id} className="ios-row">
               <div className="ios-row__hit">
@@ -91,7 +91,7 @@ export function WhatsAppQueue<T extends RentOperation | GenericOperation>({ op, 
                     {m.sentAt ? ` · ${when(m.sentAt)}` : ""}
                   </span>
                 </span>
-                <span className="ios-pill ios-pill--ok">Dikirim olehmu</span>
+                <span className="ios-pill ios-pill--ok">Sent by you</span>
               </div>
             </li>
           ))}
