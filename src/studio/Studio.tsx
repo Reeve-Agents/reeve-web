@@ -25,6 +25,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type PackId } from "../api";
 import { DATA_ACCEPT, SOP_ACCEPT, sopTextFromFile } from "../lib/extract";
 import { useVoice } from "../lib/useVoice";
+import { CostPanel } from "./Cost";
 import { plainRule, toolWords, type PlainRule } from "./plain";
 import { ApproveScreen, ProofScreen, TestScreen, summaryOf } from "./Steps";
 import { RunScreen } from "./Run";
@@ -901,6 +902,8 @@ function RulesScreen({ s, go, back }: ScreenProps) {
           ))}
         </Group>
       )}
+
+      <CostPanel rulebookId={s.record.id} />
 
       <Sheet
         open={Boolean(editing || answer)}

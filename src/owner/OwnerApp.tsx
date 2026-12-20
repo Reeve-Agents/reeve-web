@@ -2,7 +2,7 @@ import { startAuthentication, startRegistration } from "@simplewebauthn/browser"
 import { packFor, type DomainPack, type PackView } from "@reeve/core/packs";
 import { shortDate as enDate } from "@reeve/core/simview";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, type GenericOperationRecord, type Health, type LedgerView, type RulebookRecord, type RunRecord } from "../api";
+import { api, type GenericOperationRecord, type Health, type LedgerView, type PreparedMessage, type RulebookRecord, type RunRecord } from "../api";
 import { longDate, rupiah, toolWords } from "../studio/plain";
 import { loadMinimarketSample } from "./sample";
 
@@ -357,6 +357,7 @@ function Approvals(props: {
       )}
 
       {!sample && record.status === "approved" && record.rulebook.pack === "generic" && <LiveHeld record={record} hasPasskey={hasPasskey} />}
+      {!sample && record.status === "approved" && <LiveMessages record={record} />}
 
       {view && view.exceptions.length > 0 && (
         <section className="o-card">
@@ -465,7 +466,8 @@ function LiveHeld({ record, hasPasskey }: { record: RulebookRecord; hasPasskey: 
   }, [reload]);
   if (!op) return null;
   const open = op.held.filter((h) => h.status === "open" && h.kind === "approval_request");
-  const sent = op.sent.filter((a) => a.ok).length;
+  // A message only prepared as a WhatsApp link was not sent by Reeve.
+  const sent = op.sent.filter((a) => a.ok && a.via !== "whatsapp_link").length;
   const act = async (id: string, send: boolean) => {
     setBusy(id);
     setError(null);
@@ -499,6 +501,65 @@ function LiveHeld({ record, hasPasskey }: { record: RulebookRecord; hasPasskey: 
               </button>
               <button type="button" className="o-btn o-btn--ghost" disabled={busy !== null} onClick={() => void act(h.id, false)}>
                 Jangan kirim
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const MESSAGE_KIND: Record<PreparedMessage["kind"], string> = { bill: "Tagihan", late_fee: "Denda", reminder: "Pengingat", notice: "Surat peringatan", purchase_order: "Pesanan barang" };
+
+/**
+ * Messages the Operator wrote for you to send from your own WhatsApp. Reeve sends nothing there: open the link, press send in
+ * WhatsApp, then mark it. "Terkirim" is your word; Reeve cannot see WhatsApp.
+ */
+function LiveMessages({ record }: { record: RulebookRecord }) {
+  const [messages, setMessages] = useState<{ opId: string; list: PreparedMessage[] } | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    void api
+      .operations()
+      .then((all) => {
+        const op = all.find((o) => o.rulebookId === record.id);
+        setMessages(op ? { opId: op.id, list: op.prepared ?? [] } : null);
+      })
+      .catch(() => setMessages(null));
+  }, [record.id]);
+  const waiting = messages?.list.filter((m) => m.status === "prepared") ?? [];
+  if (!messages || waiting.length === 0) return null;
+  const mark = async (m: PreparedMessage) => {
+    setBusy(m.id);
+    setError(null);
+    try {
+      const res = await api.markMessageSent(messages.opId, m.id);
+      setMessages({ opId: messages.opId, list: res.operation.prepared ?? [] });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <section className="o-card">
+      <span className="o-label">Siap dikirim lewat WhatsApp</span>
+      <p className="o-muted">Reeve tidak mengirim apa pun lewat WhatsApp. Buka WhatsApp, tekan kirim sendiri, lalu tandai terkirim.</p>
+      {error && <p className="owner__error">{error}</p>}
+      <ul className="o-list">
+        {waiting.map((m) => (
+          <li key={m.id} className="o-flag">
+            <span className="o-flag__date">{MESSAGE_KIND[m.kind]}</span>
+            <span>{m.kind === "purchase_order" ? `${m.name} · ${m.room}` : `${m.room} · ${m.name}`}</span>
+            <span className="o-preview">{m.text}</span>
+            <span className="o-actions">
+              <a className="o-btn" href={m.url} target="_blank" rel="noopener noreferrer">
+                Buka WhatsApp
+              </a>
+              <button type="button" className="o-btn o-btn--ghost" disabled={busy !== null} onClick={() => void mark(m)}>
+                {busy === m.id ? "Menandai…" : "Tandai terkirim"}
               </button>
             </span>
           </li>

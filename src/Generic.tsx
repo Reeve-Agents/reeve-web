@@ -268,7 +268,7 @@ export function GenericRunPanel(props: { record: RulebookRecord; hasPasskey: boo
                       <td>{a.tool}</td>
                       <td className="mono dim">{a.amount !== undefined ? rp(a.amount) : ""}</td>
                       <td>
-                        <span className={`badge pay-${a.ok ? (a.via === "log" ? "open" : "paid") : "void"}`}>{a.ok ? (a.via === "log" ? "logged" : `sent · ${a.via}`) : "not sent"}</span>
+                        <span className={`badge pay-${a.ok ? (a.via === "log" || a.via === "whatsapp_link" ? "open" : "paid") : "void"}`}>{a.ok ? (a.via === "log" ? "logged" : a.via === "whatsapp_link" ? "WhatsApp link ready, not sent" : `sent · ${a.via}`) : "not sent"}</span>
                       </td>
                       <td className="mono dim small">{a.error ?? ""}</td>
                     </tr>
